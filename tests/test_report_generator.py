@@ -125,9 +125,11 @@ def test_gerar_dashboard_fase2_quatro_abas_bcb_e_metodologia(tmp_path: Path) -> 
     assert 'id="sliderSpreadEducacao"' in html
     assert 'id="familyEditor"' in html
     assert 'id="metodFooterMeta"' in html
+    assert 'id="metodSyncStatus"' in html
+    assert 'id="btnAtualizarDados"' in html
+    assert "sincronizarDadosBcbAoVivo" in html
     assert "TOTAL ANUAL (x12 meses)" in html
     assert "RN 63 / RN 563" in html
     assert "BCB SGS" not in html
-    assert "ExpectativasMercadoAnuais" not in html
     assert "Series oficiais do Banco Central" not in html
 

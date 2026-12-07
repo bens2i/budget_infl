@@ -883,8 +883,15 @@ Fator_Educacao = Fator_IPCA * (1 + spread_educacao)^anos * Transicao_Ciclo_Escol
         </ul>
 
         <div class="meta-footer-box" id="metodFooterMeta">
-          <span id="metodFonteTexto">Fonte: Banco Central do Brasil (IBGE, FGV e Boletim Focus)</span>
-          <span id="metodGeradoTexto">Gerado em {{ relatorio.metadados.data_geracao_iso }}</span>
+          <div>
+            <span id="metodFonteTexto">Fonte: Banco Central do Brasil (IBGE, FGV e Boletim Focus)</span>
+            &bull;
+            <span id="metodSyncStatus">Carregando base embutida...</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="metodGeradoTexto">Gerado em {{ relatorio.metadados.data_geracao_iso }}</span>
+            <button type="button" class="btn" id="btnAtualizarDados" style="padding:4px 10px;font-size:0.78rem;">Atualizar dados agora</button>
+          </div>
         </div>
       </div>
     </section>
@@ -2131,10 +2138,167 @@ Fator_Educacao = Fator_IPCA * (1 + spread_educacao)^anos * Transicao_Ciclo_Escol
       renderAbaProjecao(cenario);
     }
 
+    // ---------------- Sincronizacao Automatica ao Vivo (com fallback offline) ----------------
+    async function fetchJsonComTimeout(url, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const resp = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function sincronizarDadosBcbAoVivo() {
+      if (!SERIES_BCB) return;
+      const statusEl = document.getElementById("metodSyncStatus");
+      const btnEl = document.getElementById("btnAtualizarDados");
+      if (statusEl) statusEl.textContent = "Verificando atualizacoes do Banco Central...";
+      if (btnEl) btnEl.disabled = true;
+
+      const anoCorrente = new Date().getFullYear();
+      const anosIpca = Object.keys(SERIES_BCB.series_anuais.IPCA_GERAL || {}).map(Number).sort((a, b) => a - b);
+      const anoIniSync = Math.max(2020, (anosIpca.length ? anosIpca[anosIpca.length - 1] : anoCorrente) - 1);
+      const dataIni = `01/01/${anoIniSync}`;
+      const dataFim = `31/12/${anoCorrente}`;
+
+      const mapaSeries = [
+        ["IPCA_GERAL", 433, false],
+        ["IGPM", 189, false],
+        ["SELIC", 4390, false],
+        ["IPCA_ALIM", 1635, false],
+        ["IPCA_HAB", 1636, false],
+        ["IPCA_TRANSP", 1639, false],
+        ["IPCA_SAUDE", 1641, false],
+        ["IPCA_DESP_PESS", 1642, false],
+        ["IPCA_EDUC", 1643, false],
+        ["DOLAR_PTAX", 3698, true],
+      ];
+
+      let sgsAtualizados = 0;
+      let focusAtualizados = 0;
+
+      // 1) Atualiza anos recentes das series historicas (incremental)
+      await Promise.allSettled(
+        mapaSeries.map(async ([chave, cod, isNivel]) => {
+          const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${cod}/dados?formato=json&dataInicial=${dataIni}&dataFinal=${dataFim}`;
+          const registros = await fetchJsonComTimeout(url, 10000);
+          if (!Array.isArray(registros) || !registros.length) return;
+
+          const porAno = {};
+          registros.forEach((reg) => {
+            const partes = String(reg.data || "").split("/");
+            const val = Number(String(reg.valor || "").replace(",", "."));
+            if (partes.length !== 3 || !Number.isFinite(val)) return;
+            const ano = String(Number(partes[2]));
+            if (!porAno[ano]) porAno[ano] = [];
+            porAno[ano].push(val);
+          });
+
+          const destino = SERIES_BCB.series_anuais[chave] || (SERIES_BCB.series_anuais[chave] = {});
+          Object.keys(porAno).sort().forEach((ano) => {
+            const vals = porAno[ano];
+            if (!vals.length) return;
+            if (isNivel) {
+              const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+              const anoAnt = String(Number(ano) - 1);
+              const mediaAnt = destino[anoAnt] && Number(destino[anoAnt].valor_medio);
+              const fator = mediaAnt > 0 ? media / mediaAnt : 1;
+              destino[ano] = {
+                valor_medio: media.toFixed(4),
+                valor_fim_ano: vals[vals.length - 1].toFixed(4),
+                fator_anual: fator.toFixed(6),
+                taxa_anual_pct: ((fator - 1) * 100).toFixed(4),
+                meses_disponiveis: vals.length,
+                origem: "LIVE",
+              };
+            } else {
+              const fator = vals.reduce((acc, taxa) => acc * (1 + taxa / 100), 1);
+              destino[ano] = {
+                fator_anual: fator.toFixed(6),
+                taxa_anual_pct: ((fator - 1) * 100).toFixed(4),
+                meses_disponiveis: vals.length,
+                origem: "LIVE",
+              };
+            }
+          });
+          sgsAtualizados += 1;
+        })
+      );
+
+      // 2) Atualiza expectativas medianas do Boletim Focus
+      const mapaFocus = [
+        ["IPCA_GERAL", "IPCA"],
+        ["IGPM", "IGP-M"],
+        ["DOLAR_PTAX", "Câmbio"],
+        ["SELIC", "Selic"],
+      ];
+
+      await Promise.allSettled(
+        mapaFocus.map(async ([chave, nomeInd]) => {
+          const filtro = encodeURIComponent(`Indicador eq '${nomeInd}' and baseCalculo eq 0`);
+          const url = `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$format=json&$filter=${filtro}&$orderby=Data%20desc&$top=30`;
+          const payload = await fetchJsonComTimeout(url, 10000);
+          const regs = payload && Array.isArray(payload.value) ? payload.value : [];
+          if (!regs.length) return;
+
+          const dataRecente = String(regs[0].Data || "");
+          const porAno = {};
+          regs.forEach((reg) => {
+            if (String(reg.Data || "") !== dataRecente) return;
+            const anoRef = String(reg.DataReferencia || "").trim();
+            const med = Number(reg.Mediana);
+            if (!/^\d{4}$/.test(anoRef) || !Number.isFinite(med)) return;
+            if (!porAno[anoRef]) {
+              porAno[anoRef] = { mediana: med.toFixed(4), data_focus: dataRecente };
+            }
+          });
+          if (Object.keys(porAno).length) {
+            if (!SERIES_BCB.focus) SERIES_BCB.focus = { indicadores: {} };
+            if (!SERIES_BCB.focus.indicadores) SERIES_BCB.focus.indicadores = {};
+            SERIES_BCB.focus.data_publicacao = dataRecente;
+            SERIES_BCB.focus.indicadores[chave] = porAno;
+            focusAtualizados += 1;
+          }
+        })
+      );
+
+      if (sgsAtualizados > 0 || focusAtualizados > 0) {
+        const ind = (SERIES_BCB.focus && SERIES_BCB.focus.indicadores) || {};
+        const proxAno = String(ANO_ATUAL + 1);
+        document.getElementById("focusIpcaInfo").textContent = ind.IPCA_GERAL?.[proxAno] ? `${Number(ind.IPCA_GERAL[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusIgpmInfo").textContent = ind.IGPM?.[proxAno] ? `${Number(ind.IGPM[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusDolarInfo").textContent = ind.DOLAR_PTAX?.[proxAno] ? `R$ ${Number(ind.DOLAR_PTAX[proxAno].mediana).toFixed(2)}` : "--";
+        atualizarTudo();
+
+        const agoraFmt = new Date().toLocaleString("pt-BR");
+        if (statusEl) {
+          statusEl.textContent =
+            sgsAtualizados > 0
+              ? `Atualizado ao vivo pelo Banco Central (${agoraFmt})`
+              : `Boletim Focus atualizado ao vivo (${agoraFmt}); historico pela base embutida`;
+        }
+      } else if (statusEl) {
+        statusEl.textContent = "Usando base embutida (modo offline ou arquivo local)";
+      }
+
+      if (btnEl) btnEl.disabled = false;
+    }
+
     inicializarControles();
     renderEditorFamilia();
     renderMetodologia();
     atualizarTudo();
+
+    const btnAtualizar = document.getElementById("btnAtualizarDados");
+    if (btnAtualizar) {
+      btnAtualizar.addEventListener("click", () => {
+        sincronizarDadosBcbAoVivo();
+      });
+    }
+    sincronizarDadosBcbAoVivo();
   </script>
 </body>
 </html>
