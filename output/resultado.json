@@ -2,230 +2,232 @@
   "metadados": {
     "ano_base": 2020,
     "ano_atual": 2026,
-    "data_geracao_iso": "2026-12-07T11:00:15+00:00"
+    "data_geracao_iso": "2026-12-07T11:29:55+00:00",
+    "fonte_series": "BCB_SGS_E_FOCUS",
+    "horizonte_projecao_anos": 10
   },
   "resumo_geral": {
     "total_base": 20000.0,
-    "total_corrigido_inflacao": 29128.0,
+    "total_corrigido_inflacao": 30608.28,
     "total_atual_real": 30000.0,
-    "inflacao_pessoal_acumulada_pct": 45.64,
+    "inflacao_pessoal_acumulada_pct": 53.04,
     "variacao_total_real_pct": 50.0,
-    "efeito_inflacao_brl": 9128.0,
-    "efeito_estilo_vida_brl": 872.0
+    "efeito_inflacao_brl": 10608.28,
+    "efeito_estilo_vida_brl": -608.28
   },
   "detalhamento_categorias": [
     {
       "categoria": "Moradia",
       "total_base": 6200.0,
-      "total_corrigido_inflacao": 9060.0,
+      "total_corrigido_inflacao": 8487.99,
       "total_atual_real": 9450.0,
-      "inflacao_pessoal_acumulada_pct": 46.13,
+      "inflacao_pessoal_acumulada_pct": 36.9,
       "variacao_total_real_pct": 52.42,
-      "efeito_inflacao_brl": 2860.0,
-      "efeito_estilo_vida_brl": 390.0,
+      "efeito_inflacao_brl": 2287.99,
+      "efeito_estilo_vida_brl": 962.01,
       "subcategorias": [
         {
           "categoria": "Moradia",
           "subcategoria": "Aluguel",
           "indexador_codigo": "IGPM",
-          "fator_acumulado": 1.5,
+          "fator_acumulado": 1.3542,
           "valor_mensal_base": 4200.0,
-          "valor_corrigido_inflacao": 6300.0,
+          "valor_corrigido_inflacao": 5687.52,
           "valor_mensal_atual": 6500.0,
-          "inflacao_pessoal_acumulada_pct": 50.0,
+          "inflacao_pessoal_acumulada_pct": 35.42,
           "variacao_total_real_pct": 54.76,
-          "efeito_inflacao_brl": 2100.0,
-          "efeito_estilo_vida_brl": 200.0
+          "efeito_inflacao_brl": 1487.52,
+          "efeito_estilo_vida_brl": 812.48
         },
         {
           "categoria": "Moradia",
           "subcategoria": "Condominio e IPTU",
           "indexador_codigo": "IPCA_GERAL",
-          "fator_acumulado": 1.38,
+          "fator_acumulado": 1.4002,
           "valor_mensal_base": 1200.0,
-          "valor_corrigido_inflacao": 1656.0,
+          "valor_corrigido_inflacao": 1680.28,
           "valor_mensal_atual": 1850.0,
-          "inflacao_pessoal_acumulada_pct": 38.0,
+          "inflacao_pessoal_acumulada_pct": 40.02,
           "variacao_total_real_pct": 54.17,
-          "efeito_inflacao_brl": 456.0,
-          "efeito_estilo_vida_brl": 194.0
+          "efeito_inflacao_brl": 480.28,
+          "efeito_estilo_vida_brl": 169.72
         },
         {
           "categoria": "Moradia",
           "subcategoria": "Energia Agua e Internet",
           "indexador_codigo": "IPCA_GERAL",
-          "fator_acumulado": 1.38,
+          "fator_acumulado": 1.4002,
           "valor_mensal_base": 800.0,
-          "valor_corrigido_inflacao": 1104.0,
+          "valor_corrigido_inflacao": 1120.19,
           "valor_mensal_atual": 1100.0,
-          "inflacao_pessoal_acumulada_pct": 38.0,
+          "inflacao_pessoal_acumulada_pct": 40.02,
           "variacao_total_real_pct": 37.5,
-          "efeito_inflacao_brl": 304.0,
-          "efeito_estilo_vida_brl": -4.0
+          "efeito_inflacao_brl": 320.19,
+          "efeito_estilo_vida_brl": -20.19
         }
       ]
     },
     {
       "categoria": "Alimentacao",
       "total_base": 3800.0,
-      "total_corrigido_inflacao": 5548.0,
+      "total_corrigido_inflacao": 5393.45,
       "total_atual_real": 5900.0,
-      "inflacao_pessoal_acumulada_pct": 46.0,
+      "inflacao_pessoal_acumulada_pct": 41.93,
       "variacao_total_real_pct": 55.26,
-      "efeito_inflacao_brl": 1748.0,
-      "efeito_estilo_vida_brl": 352.0,
+      "efeito_inflacao_brl": 1593.45,
+      "efeito_estilo_vida_brl": 506.55,
       "subcategorias": [
         {
           "categoria": "Alimentacao",
           "subcategoria": "Supermercado",
           "indexador_codigo": "IPCA_ALIM",
-          "fator_acumulado": 1.46,
+          "fator_acumulado": 1.4193,
           "valor_mensal_base": 2600.0,
-          "valor_corrigido_inflacao": 3796.0,
+          "valor_corrigido_inflacao": 3690.25,
           "valor_mensal_atual": 4000.0,
-          "inflacao_pessoal_acumulada_pct": 46.0,
+          "inflacao_pessoal_acumulada_pct": 41.93,
           "variacao_total_real_pct": 53.85,
-          "efeito_inflacao_brl": 1196.0,
-          "efeito_estilo_vida_brl": 204.0
+          "efeito_inflacao_brl": 1090.25,
+          "efeito_estilo_vida_brl": 309.75
         },
         {
           "categoria": "Alimentacao",
           "subcategoria": "Restaurantes e Delivery",
           "indexador_codigo": "IPCA_ALIM",
-          "fator_acumulado": 1.46,
+          "fator_acumulado": 1.4193,
           "valor_mensal_base": 1200.0,
-          "valor_corrigido_inflacao": 1752.0,
+          "valor_corrigido_inflacao": 1703.19,
           "valor_mensal_atual": 1900.0,
-          "inflacao_pessoal_acumulada_pct": 46.0,
+          "inflacao_pessoal_acumulada_pct": 41.93,
           "variacao_total_real_pct": 58.33,
-          "efeito_inflacao_brl": 552.0,
-          "efeito_estilo_vida_brl": 148.0
+          "efeito_inflacao_brl": 503.19,
+          "efeito_estilo_vida_brl": 196.81
         }
       ]
     },
     {
       "categoria": "Saude",
       "total_base": 2400.0,
-      "total_corrigido_inflacao": 3654.0,
+      "total_corrigido_inflacao": 4616.62,
       "total_atual_real": 4150.0,
-      "inflacao_pessoal_acumulada_pct": 52.25,
+      "inflacao_pessoal_acumulada_pct": 92.36,
       "variacao_total_real_pct": 72.92,
-      "efeito_inflacao_brl": 1254.0,
-      "efeito_estilo_vida_brl": 496.0,
+      "efeito_inflacao_brl": 2216.62,
+      "efeito_estilo_vida_brl": -466.62,
       "subcategorias": [
         {
           "categoria": "Saude",
           "subcategoria": "Plano de Saude",
           "indexador_codigo": "ANS_SAUDE",
-          "fator_acumulado": 1.56,
+          "fator_acumulado": 2.0613,
           "valor_mensal_base": 1900.0,
-          "valor_corrigido_inflacao": 2964.0,
+          "valor_corrigido_inflacao": 3916.5,
           "valor_mensal_atual": 3350.0,
-          "inflacao_pessoal_acumulada_pct": 56.0,
+          "inflacao_pessoal_acumulada_pct": 106.13,
           "variacao_total_real_pct": 76.32,
-          "efeito_inflacao_brl": 1064.0,
-          "efeito_estilo_vida_brl": 386.0
+          "efeito_inflacao_brl": 2016.5,
+          "efeito_estilo_vida_brl": -566.5
         },
         {
           "categoria": "Saude",
           "subcategoria": "Farmacia e Consultas",
           "indexador_codigo": "IPCA_GERAL",
-          "fator_acumulado": 1.38,
+          "fator_acumulado": 1.4002,
           "valor_mensal_base": 500.0,
-          "valor_corrigido_inflacao": 690.0,
+          "valor_corrigido_inflacao": 700.12,
           "valor_mensal_atual": 800.0,
-          "inflacao_pessoal_acumulada_pct": 38.0,
+          "inflacao_pessoal_acumulada_pct": 40.02,
           "variacao_total_real_pct": 60.0,
-          "efeito_inflacao_brl": 190.0,
-          "efeito_estilo_vida_brl": 110.0
+          "efeito_inflacao_brl": 200.12,
+          "efeito_estilo_vida_brl": 99.88
         }
       ]
     },
     {
       "categoria": "Educacao",
       "total_base": 2600.0,
-      "total_corrigido_inflacao": 3770.0,
+      "total_corrigido_inflacao": 4913.22,
       "total_atual_real": 4100.0,
-      "inflacao_pessoal_acumulada_pct": 45.0,
+      "inflacao_pessoal_acumulada_pct": 88.97,
       "variacao_total_real_pct": 57.69,
-      "efeito_inflacao_brl": 1170.0,
-      "efeito_estilo_vida_brl": 330.0,
+      "efeito_inflacao_brl": 2313.22,
+      "efeito_estilo_vida_brl": -813.22,
       "subcategorias": [
         {
           "categoria": "Educacao",
           "subcategoria": "Escola dos Filhos",
           "indexador_codigo": "EDUCACAO",
-          "fator_acumulado": 1.45,
+          "fator_acumulado": 1.8897,
           "valor_mensal_base": 2100.0,
-          "valor_corrigido_inflacao": 3045.0,
+          "valor_corrigido_inflacao": 3968.37,
           "valor_mensal_atual": 3300.0,
-          "inflacao_pessoal_acumulada_pct": 45.0,
+          "inflacao_pessoal_acumulada_pct": 88.97,
           "variacao_total_real_pct": 57.14,
-          "efeito_inflacao_brl": 945.0,
-          "efeito_estilo_vida_brl": 255.0
+          "efeito_inflacao_brl": 1868.37,
+          "efeito_estilo_vida_brl": -668.37
         },
         {
           "categoria": "Educacao",
           "subcategoria": "Idiomas e Cursos",
           "indexador_codigo": "EDUCACAO",
-          "fator_acumulado": 1.45,
+          "fator_acumulado": 1.8897,
           "valor_mensal_base": 500.0,
-          "valor_corrigido_inflacao": 725.0,
+          "valor_corrigido_inflacao": 944.85,
           "valor_mensal_atual": 800.0,
-          "inflacao_pessoal_acumulada_pct": 45.0,
+          "inflacao_pessoal_acumulada_pct": 88.97,
           "variacao_total_real_pct": 60.0,
-          "efeito_inflacao_brl": 225.0,
-          "efeito_estilo_vida_brl": 75.0
+          "efeito_inflacao_brl": 444.85,
+          "efeito_estilo_vida_brl": -144.85
         }
       ]
     },
     {
       "categoria": "Transporte",
       "total_base": 2000.0,
-      "total_corrigido_inflacao": 2800.0,
+      "total_corrigido_inflacao": 2866.6,
       "total_atual_real": 2750.0,
-      "inflacao_pessoal_acumulada_pct": 40.0,
+      "inflacao_pessoal_acumulada_pct": 43.33,
       "variacao_total_real_pct": 37.5,
-      "efeito_inflacao_brl": 800.0,
-      "efeito_estilo_vida_brl": -50.0,
+      "efeito_inflacao_brl": 866.6,
+      "efeito_estilo_vida_brl": -116.6,
       "subcategorias": [
         {
           "categoria": "Transporte",
           "subcategoria": "Combustivel e Manutencao",
           "indexador_codigo": "IPCA_TRANSP",
-          "fator_acumulado": 1.4,
+          "fator_acumulado": 1.4333,
           "valor_mensal_base": 1400.0,
-          "valor_corrigido_inflacao": 1960.0,
+          "valor_corrigido_inflacao": 2006.62,
           "valor_mensal_atual": 1900.0,
-          "inflacao_pessoal_acumulada_pct": 40.0,
+          "inflacao_pessoal_acumulada_pct": 43.33,
           "variacao_total_real_pct": 35.71,
-          "efeito_inflacao_brl": 560.0,
-          "efeito_estilo_vida_brl": -60.0
+          "efeito_inflacao_brl": 606.62,
+          "efeito_estilo_vida_brl": -106.62
         },
         {
           "categoria": "Transporte",
           "subcategoria": "Seguro e IPVA",
           "indexador_codigo": "IPCA_TRANSP",
-          "fator_acumulado": 1.4,
+          "fator_acumulado": 1.4333,
           "valor_mensal_base": 600.0,
-          "valor_corrigido_inflacao": 840.0,
+          "valor_corrigido_inflacao": 859.98,
           "valor_mensal_atual": 850.0,
-          "inflacao_pessoal_acumulada_pct": 40.0,
+          "inflacao_pessoal_acumulada_pct": 43.33,
           "variacao_total_real_pct": 41.67,
-          "efeito_inflacao_brl": 240.0,
-          "efeito_estilo_vida_brl": 10.0
+          "efeito_inflacao_brl": 259.98,
+          "efeito_estilo_vida_brl": -9.98
         }
       ]
     },
     {
       "categoria": "Lazer",
       "total_base": 1800.0,
-      "total_corrigido_inflacao": 2640.0,
+      "total_corrigido_inflacao": 2650.12,
       "total_atual_real": 2250.0,
-      "inflacao_pessoal_acumulada_pct": 46.67,
+      "inflacao_pessoal_acumulada_pct": 47.23,
       "variacao_total_real_pct": 25.0,
-      "efeito_inflacao_brl": 840.0,
-      "efeito_estilo_vida_brl": -390.0,
+      "efeito_inflacao_brl": 850.12,
+      "efeito_estilo_vida_brl": -400.12,
       "subcategorias": [
         {
           "categoria": "Lazer",
@@ -244,54 +246,842 @@
           "categoria": "Lazer",
           "subcategoria": "Streaming e Cultura",
           "indexador_codigo": "IPCA_GERAL",
-          "fator_acumulado": 1.38,
+          "fator_acumulado": 1.4002,
           "valor_mensal_base": 500.0,
-          "valor_corrigido_inflacao": 690.0,
+          "valor_corrigido_inflacao": 700.12,
           "valor_mensal_atual": 650.0,
-          "inflacao_pessoal_acumulada_pct": 38.0,
+          "inflacao_pessoal_acumulada_pct": 40.02,
           "variacao_total_real_pct": 30.0,
-          "efeito_inflacao_brl": 190.0,
-          "efeito_estilo_vida_brl": -40.0
+          "efeito_inflacao_brl": 200.12,
+          "efeito_estilo_vida_brl": -50.12
         }
       ]
     },
     {
       "categoria": "Servicos_Outros",
       "total_base": 1200.0,
-      "total_corrigido_inflacao": 1656.0,
+      "total_corrigido_inflacao": 1680.28,
       "total_atual_real": 1400.0,
-      "inflacao_pessoal_acumulada_pct": 38.0,
+      "inflacao_pessoal_acumulada_pct": 40.02,
       "variacao_total_real_pct": 16.67,
-      "efeito_inflacao_brl": 456.0,
-      "efeito_estilo_vida_brl": -256.0,
+      "efeito_inflacao_brl": 480.28,
+      "efeito_estilo_vida_brl": -280.28,
       "subcategorias": [
         {
           "categoria": "Servicos_Outros",
           "subcategoria": "Servicos Domesticos",
           "indexador_codigo": "IPCA_GERAL",
-          "fator_acumulado": 1.38,
+          "fator_acumulado": 1.4002,
           "valor_mensal_base": 700.0,
-          "valor_corrigido_inflacao": 966.0,
+          "valor_corrigido_inflacao": 980.17,
           "valor_mensal_atual": 850.0,
-          "inflacao_pessoal_acumulada_pct": 38.0,
+          "inflacao_pessoal_acumulada_pct": 40.02,
           "variacao_total_real_pct": 21.43,
-          "efeito_inflacao_brl": 266.0,
-          "efeito_estilo_vida_brl": -116.0
+          "efeito_inflacao_brl": 280.17,
+          "efeito_estilo_vida_brl": -130.17
         },
         {
           "categoria": "Servicos_Outros",
           "subcategoria": "Assinaturas e Diversos",
           "indexador_codigo": "IPCA_GERAL",
-          "fator_acumulado": 1.38,
+          "fator_acumulado": 1.4002,
           "valor_mensal_base": 500.0,
-          "valor_corrigido_inflacao": 690.0,
+          "valor_corrigido_inflacao": 700.12,
           "valor_mensal_atual": 550.0,
-          "inflacao_pessoal_acumulada_pct": 38.0,
+          "inflacao_pessoal_acumulada_pct": 40.02,
           "variacao_total_real_pct": 10.0,
-          "efeito_inflacao_brl": 190.0,
-          "efeito_estilo_vida_brl": -140.0
+          "efeito_inflacao_brl": 200.12,
+          "efeito_estilo_vida_brl": -150.12
         }
       ]
     }
-  ]
+  ],
+  "benchmarks": {
+    "ipca_acumulado_pct": 40.02,
+    "igpm_acumulado_pct": 35.42,
+    "selic_acumulada_pct": 90.03,
+    "dolar_ano_base": 5.1558,
+    "dolar_ano_atual": 5.1928,
+    "variacao_dolar_pct": 0.72,
+    "equivalente_usd_base": 3879.13,
+    "equivalente_usd_atual": 5777.23
+  },
+  "simulador_reverso": [
+    {
+      "ano_passado": 2006,
+      "valor_equivalente_brl": 7724.44,
+      "valor_equivalente_usd": 3549.67,
+      "dolar_no_ano": 2.1761,
+      "fator_inflacao_pessoal": 3.8838,
+      "inflacao_pessoal_ate_atual_pct": 288.38,
+      "selic_ate_atual_pct": 589.94,
+      "por_categoria": {
+        "Moradia": 2776.37,
+        "Alimentacao": 1425.45,
+        "Saude": 480.42,
+        "Educacao": 762.42,
+        "Transporte": 1177.12,
+        "Lazer": 632.45,
+        "Servicos_Outros": 470.2
+      }
+    },
+    {
+      "ano_passado": 2007,
+      "valor_equivalente_brl": 8233.87,
+      "valor_equivalente_usd": 4227.05,
+      "dolar_no_ano": 1.9479,
+      "fator_inflacao_pessoal": 3.6435,
+      "inflacao_pessoal_ate_atual_pct": 264.35,
+      "selic_ate_atual_pct": 516.86,
+      "por_categoria": {
+        "Moradia": 2958.85,
+        "Alimentacao": 1578.98,
+        "Saude": 511.79,
+        "Educacao": 820.3,
+        "Transporte": 1201.66,
+        "Lazer": 671.14,
+        "Servicos_Outros": 491.16
+      }
+    },
+    {
+      "ano_passado": 2008,
+      "valor_equivalente_brl": 8895.7,
+      "valor_equivalente_usd": 4848.85,
+      "dolar_no_ano": 1.8346,
+      "fator_inflacao_pessoal": 3.3724,
+      "inflacao_pessoal_ate_atual_pct": 237.24,
+      "selic_ate_atual_pct": 448.41,
+      "por_categoria": {
+        "Moradia": 3208.58,
+        "Alimentacao": 1754.54,
+        "Saude": 572.52,
+        "Educacao": 894.78,
+        "Transporte": 1229.56,
+        "Lazer": 715.57,
+        "Servicos_Outros": 520.15
+      }
+    },
+    {
+      "ano_passado": 2009,
+      "valor_equivalente_brl": 9161.72,
+      "valor_equivalente_usd": 4586.36,
+      "dolar_no_ano": 1.9976,
+      "fator_inflacao_pessoal": 3.2745,
+      "inflacao_pessoal_ate_atual_pct": 227.45,
+      "selic_ate_atual_pct": 398.9,
+      "por_categoria": {
+        "Moradia": 3219.67,
+        "Alimentacao": 1810.16,
+        "Saude": 610.12,
+        "Educacao": 961.36,
+        "Transporte": 1258.7,
+        "Lazer": 759.13,
+        "Servicos_Outros": 542.58
+      }
+    },
+    {
+      "ano_passado": 2010,
+      "valor_equivalente_brl": 9926.41,
+      "valor_equivalente_usd": 5639.69,
+      "dolar_no_ano": 1.7601,
+      "fator_inflacao_pessoal": 3.0222,
+      "inflacao_pessoal_ate_atual_pct": 202.22,
+      "selic_ate_atual_pct": 354.44,
+      "por_categoria": {
+        "Moradia": 3522.31,
+        "Alimentacao": 1998.19,
+        "Saude": 684.01,
+        "Educacao": 1048.72,
+        "Transporte": 1289.06,
+        "Lazer": 809.48,
+        "Servicos_Outros": 574.64
+      }
+    },
+    {
+      "ano_passado": 2011,
+      "valor_equivalente_brl": 10600.48,
+      "valor_equivalente_usd": 6328.65,
+      "dolar_no_ano": 1.675,
+      "fator_inflacao_pessoal": 2.8301,
+      "inflacao_pessoal_ate_atual_pct": 183.01,
+      "selic_ate_atual_pct": 307.15,
+      "por_categoria": {
+        "Moradia": 3718.89,
+        "Alimentacao": 2141.93,
+        "Saude": 745.54,
+        "Educacao": 1150.42,
+        "Transporte": 1366.93,
+        "Lazer": 864.77,
+        "Servicos_Outros": 612.01
+      }
+    },
+    {
+      "ano_passado": 2012,
+      "valor_equivalente_brl": 11342.14,
+      "valor_equivalente_usd": 5802.79,
+      "dolar_no_ano": 1.9546,
+      "fator_inflacao_pessoal": 2.645,
+      "inflacao_pessoal_ate_atual_pct": 164.5,
+      "selic_ate_atual_pct": 275.31,
+      "por_categoria": {
+        "Moradia": 3983.96,
+        "Alimentacao": 2353.18,
+        "Saude": 807.92,
+        "Educacao": 1254.12,
+        "Transporte": 1373.27,
+        "Lazer": 921.95,
+        "Servicos_Outros": 647.74
+      }
+    },
+    {
+      "ano_passado": 2013,
+      "valor_equivalente_brl": 11329.52,
+      "valor_equivalente_usd": 5250.98,
+      "dolar_no_ano": 2.1576,
+      "fator_inflacao_pessoal": 2.6479,
+      "inflacao_pessoal_ate_atual_pct": 164.79,
+      "selic_ate_atual_pct": 246.83,
+      "por_categoria": {
+        "Moradia": 4209.35,
+        "Alimentacao": 2552.66,
+        "Saude": 1001.23,
+        "Educacao": 478.55,
+        "Transporte": 1418.52,
+        "Lazer": 983.16,
+        "Servicos_Outros": 686.03
+      }
+    },
+    {
+      "ano_passado": 2014,
+      "valor_equivalente_brl": 12032.14,
+      "valor_equivalente_usd": 5112.23,
+      "dolar_no_ano": 2.3536,
+      "fator_inflacao_pessoal": 2.4933,
+      "inflacao_pessoal_ate_atual_pct": 149.33,
+      "selic_ate_atual_pct": 212.71,
+      "por_categoria": {
+        "Moradia": 4403.55,
+        "Alimentacao": 2757.67,
+        "Saude": 1094.56,
+        "Educacao": 524.49,
+        "Transporte": 1471.84,
+        "Lazer": 1050.04,
+        "Servicos_Outros": 729.99
+      }
+    },
+    {
+      "ano_passado": 2015,
+      "valor_equivalente_brl": 13412.83,
+      "valor_equivalente_usd": 4026.06,
+      "dolar_no_ano": 3.3315,
+      "fator_inflacao_pessoal": 2.2367,
+      "inflacao_pessoal_ate_atual_pct": 123.67,
+      "selic_ate_atual_pct": 176.04,
+      "por_categoria": {
+        "Moradia": 4869.86,
+        "Alimentacao": 3088.82,
+        "Saude": 1290.94,
+        "Educacao": 597.89,
+        "Transporte": 1621.49,
+        "Lazer": 1135.93,
+        "Servicos_Outros": 807.9
+      }
+    },
+    {
+      "ano_passado": 2016,
+      "valor_equivalente_brl": 14502.88,
+      "valor_equivalente_usd": 4155.44,
+      "dolar_no_ano": 3.4901,
+      "fator_inflacao_pessoal": 2.0686,
+      "inflacao_pessoal_ate_atual_pct": 106.86,
+      "selic_ate_atual_pct": 142.08,
+      "por_categoria": {
+        "Moradia": 5204.67,
+        "Alimentacao": 3354.78,
+        "Saude": 1411.78,
+        "Educacao": 770.06,
+        "Transporte": 1690.18,
+        "Lazer": 1212.71,
+        "Servicos_Outros": 858.71
+      }
+    },
+    {
+      "ano_passado": 2017,
+      "valor_equivalente_brl": 15600.36,
+      "valor_equivalente_usd": 4887.33,
+      "dolar_no_ano": 3.192,
+      "fator_inflacao_pessoal": 1.923,
+      "inflacao_pessoal_ate_atual_pct": 92.3,
+      "selic_ate_atual_pct": 120.16,
+      "por_categoria": {
+        "Moradia": 5239.91,
+        "Alimentacao": 3292.12,
+        "Saude": 1632.93,
+        "Educacao": 1510.59,
+        "Transporte": 1759.43,
+        "Lazer": 1281.37,
+        "Servicos_Outros": 884.02
+      }
+    },
+    {
+      "ano_passado": 2018,
+      "valor_equivalente_brl": 16529.82,
+      "valor_equivalente_usd": 4523.14,
+      "dolar_no_ano": 3.6545,
+      "fator_inflacao_pessoal": 1.8149,
+      "inflacao_pessoal_ate_atual_pct": 81.49,
+      "selic_ate_atual_pct": 106.87,
+      "por_categoria": {
+        "Moradia": 5564.73,
+        "Alimentacao": 3424.82,
+        "Saude": 1817.97,
+        "Educacao": 1614.18,
+        "Transporte": 1833.37,
+        "Lazer": 1357.63,
+        "Servicos_Outros": 917.13
+      }
+    },
+    {
+      "ano_passado": 2019,
+      "valor_equivalente_brl": 17685.1,
+      "valor_equivalente_usd": 4482.8,
+      "dolar_no_ano": 3.9451,
+      "fator_inflacao_pessoal": 1.6963,
+      "inflacao_pessoal_ate_atual_pct": 69.63,
+      "selic_ate_atual_pct": 95.26,
+      "por_categoria": {
+        "Moradia": 5913.75,
+        "Alimentacao": 3642.77,
+        "Saude": 1956.98,
+        "Educacao": 1874.81,
+        "Transporte": 1899.06,
+        "Lazer": 1441.11,
+        "Servicos_Outros": 956.62
+      }
+    },
+    {
+      "ano_passado": 2020,
+      "valor_equivalente_brl": 19879.19,
+      "valor_equivalente_usd": 3855.69,
+      "dolar_no_ano": 5.1558,
+      "fator_inflacao_pessoal": 1.5091,
+      "inflacao_pessoal_ate_atual_pct": 50.91,
+      "selic_ate_atual_pct": 90.03,
+      "por_categoria": {
+        "Moradia": 6906.77,
+        "Alimentacao": 4156.9,
+        "Saude": 2196.51,
+        "Educacao": 2169.66,
+        "Transporte": 1918.65,
+        "Lazer": 1530.87,
+        "Servicos_Outros": 999.83
+      }
+    },
+    {
+      "ano_passado": 2021,
+      "valor_equivalente_brl": 22492.0,
+      "valor_equivalente_usd": 4169.05,
+      "dolar_no_ano": 5.395,
+      "fator_inflacao_pessoal": 1.3338,
+      "inflacao_pessoal_ate_atual_pct": 33.38,
+      "selic_ate_atual_pct": 81.96,
+      "por_categoria": {
+        "Moradia": 7972.77,
+        "Alimentacao": 4486.7,
+        "Saude": 2497.99,
+        "Educacao": 2459.59,
+        "Transporte": 2322.37,
+        "Lazer": 1652.15,
+        "Servicos_Outros": 1100.42
+      }
+    },
+    {
+      "ano_passado": 2022,
+      "valor_equivalente_brl": 24053.28,
+      "valor_equivalente_usd": 4657.16,
+      "dolar_no_ano": 5.1648,
+      "fator_inflacao_pessoal": 1.2472,
+      "inflacao_pessoal_ate_atual_pct": 24.72,
+      "selic_ate_atual_pct": 61.91,
+      "por_categoria": {
+        "Moradia": 8415.53,
+        "Alimentacao": 5008.68,
+        "Saude": 2731.47,
+        "Educacao": 2679.93,
+        "Transporte": 2292.09,
+        "Lazer": 1761.5,
+        "Servicos_Outros": 1164.08
+      }
+    },
+    {
+      "ano_passado": 2023,
+      "valor_equivalente_brl": 25136.44,
+      "valor_equivalente_usd": 5032.32,
+      "dolar_no_ano": 4.995,
+      "fator_inflacao_pessoal": 1.1935,
+      "inflacao_pessoal_ate_atual_pct": 19.35,
+      "selic_ate_atual_pct": 43.25,
+      "por_categoria": {
+        "Moradia": 8339.37,
+        "Alimentacao": 5059.91,
+        "Saude": 3102.31,
+        "Educacao": 3089.36,
+        "Transporte": 2455.79,
+        "Lazer": 1871.84,
+        "Servicos_Outros": 1217.88
+      }
+    },
+    {
+      "ano_passado": 2024,
+      "valor_equivalente_brl": 26984.1,
+      "valor_equivalente_usd": 5006.79,
+      "dolar_no_ano": 5.3895,
+      "fator_inflacao_pessoal": 1.1118,
+      "inflacao_pessoal_ate_atual_pct": 11.18,
+      "selic_ate_atual_pct": 29.19,
+      "por_categoria": {
+        "Moradia": 8840.69,
+        "Alimentacao": 5449.51,
+        "Saude": 3365.71,
+        "Educacao": 3524.32,
+        "Transporte": 2536.66,
+        "Lazer": 1990.49,
+        "Servicos_Outros": 1276.71
+      }
+    },
+    {
+      "ano_passado": 2025,
+      "valor_equivalente_brl": 28154.24,
+      "valor_equivalente_usd": 5038.43,
+      "dolar_no_ano": 5.5879,
+      "fator_inflacao_pessoal": 1.0656,
+      "inflacao_pessoal_ate_atual_pct": 6.56,
+      "selic_ate_atual_pct": 12.99,
+      "por_categoria": {
+        "Moradia": 8891.31,
+        "Alimentacao": 5609.88,
+        "Saude": 3808.77,
+        "Educacao": 3784.85,
+        "Transporte": 2614.78,
+        "Lazer": 2113.49,
+        "Servicos_Outros": 1331.16
+      }
+    }
+  ],
+  "projecao_futura": [
+    {
+      "ano": 2027,
+      "total_nominal_brl": 31840.98,
+      "total_real_base_atual_brl": 30270.4,
+      "total_usd": 5789.27,
+      "ipca_anual_pct": 5.19,
+      "dolar_projetado": 5.5,
+      "por_categoria": {
+        "Moradia": 9907.95,
+        "Alimentacao": 6206.12,
+        "Saude": 4523.89,
+        "Educacao": 4442.11,
+        "Transporte": 2892.68,
+        "Lazer": 2395.59,
+        "Servicos_Outros": 1472.64
+      },
+      "eventos_demograficos": []
+    },
+    {
+      "ano": 2028,
+      "total_nominal_brl": 34410.54,
+      "total_real_base_atual_brl": 31455.02,
+      "total_usd": 6242.84,
+      "ipca_anual_pct": 4.0,
+      "dolar_projetado": 5.512,
+      "por_categoria": {
+        "Moradia": 10304.27,
+        "Alimentacao": 6454.37,
+        "Saude": 5223.51,
+        "Educacao": 5345.84,
+        "Transporte": 3008.39,
+        "Lazer": 2542.62,
+        "Servicos_Outros": 1531.54
+      },
+      "eventos_demograficos": [
+        {
+          "ano": 2028,
+          "tipo": "ANS_FAIXA_ETARIA",
+          "membro": "Titular",
+          "idade": 44,
+          "descricao": "Titular (44a): faixa ANS 39-43 -> 44-48 (+21.4%)"
+        },
+        {
+          "ano": 2028,
+          "tipo": "CICLO_ESCOLAR",
+          "membro": "Filho 1",
+          "idade": 15,
+          "descricao": "Filho 1 (15a): Fundamental II -> Ensino Medio (+13.3% no ciclo)"
+        },
+        {
+          "ano": 2028,
+          "tipo": "CICLO_ESCOLAR",
+          "membro": "Filho 2",
+          "idade": 11,
+          "descricao": "Filho 2 (11a): Fundamental I -> Fundamental II (+11.3% no ciclo)"
+        }
+      ]
+    },
+    {
+      "ano": 2029,
+      "total_nominal_brl": 36207.8,
+      "total_real_base_atual_brl": 31824.91,
+      "total_usd": 6523.93,
+      "ipca_anual_pct": 4.0,
+      "dolar_projetado": 5.55,
+      "por_categoria": {
+        "Moradia": 10712.19,
+        "Alimentacao": 6712.54,
+        "Saude": 5635.96,
+        "Educacao": 5726.47,
+        "Transporte": 3128.73,
+        "Lazer": 2699.11,
+        "Servicos_Outros": 1592.81
+      },
+      "eventos_demograficos": []
+    },
+    {
+      "ano": 2030,
+      "total_nominal_brl": 38502.87,
+      "total_real_base_atual_brl": 32564.03,
+      "total_usd": 6875.51,
+      "ipca_anual_pct": 3.93,
+      "dolar_projetado": 5.6,
+      "por_categoria": {
+        "Moradia": 11138.16,
+        "Alimentacao": 6976.01,
+        "Saude": 6486.94,
+        "Educacao": 6129.77,
+        "Transporte": 3251.53,
+        "Lazer": 2865.13,
+        "Servicos_Outros": 1655.32
+      },
+      "eventos_demograficos": [
+        {
+          "ano": 2030,
+          "tipo": "ANS_FAIXA_ETARIA",
+          "membro": "Conjuge",
+          "idade": 44,
+          "descricao": "Conjuge (44a): faixa ANS 39-43 -> 44-48 (+21.4%)"
+        }
+      ]
+    },
+    {
+      "ano": 2031,
+      "total_nominal_brl": 41255.42,
+      "total_real_base_atual_brl": 33574.22,
+      "total_usd": 7367.04,
+      "ipca_anual_pct": 3.93,
+      "dolar_projetado": 5.6,
+      "por_categoria": {
+        "Moradia": 11581.07,
+        "Alimentacao": 7249.82,
+        "Saude": 7000.69,
+        "Educacao": 7282.51,
+        "Transporte": 3379.15,
+        "Lazer": 3041.88,
+        "Servicos_Outros": 1720.3
+      },
+      "eventos_demograficos": [
+        {
+          "ano": 2031,
+          "tipo": "CICLO_ESCOLAR",
+          "membro": "Filho 1",
+          "idade": 18,
+          "descricao": "Filho 1 (18a): Ensino Medio -> Graduacao (+20.7% no ciclo)"
+        }
+      ]
+    },
+    {
+      "ano": 2032,
+      "total_nominal_brl": 43991.7,
+      "total_real_base_atual_brl": 34448.93,
+      "total_usd": 7855.66,
+      "ipca_anual_pct": 3.93,
+      "dolar_projetado": 5.6,
+      "por_categoria": {
+        "Moradia": 12041.6,
+        "Alimentacao": 7534.37,
+        "Saude": 7653.31,
+        "Educacao": 8232.77,
+        "Transporte": 3511.78,
+        "Lazer": 3230.06,
+        "Servicos_Outros": 1787.82
+      },
+      "eventos_demograficos": [
+        {
+          "ano": 2032,
+          "tipo": "ANS_FAIXA_ETARIA",
+          "membro": "Filho 1",
+          "idade": 19,
+          "descricao": "Filho 1 (19a): faixa ANS 0-18 -> 19-23 (+18.0%)"
+        },
+        {
+          "ano": 2032,
+          "tipo": "CICLO_ESCOLAR",
+          "membro": "Filho 2",
+          "idade": 15,
+          "descricao": "Filho 2 (15a): Fundamental II -> Ensino Medio (+13.3% no ciclo)"
+        }
+      ]
+    },
+    {
+      "ano": 2033,
+      "total_nominal_brl": 47063.1,
+      "total_real_base_atual_brl": 35462.18,
+      "total_usd": 8404.12,
+      "ipca_anual_pct": 3.93,
+      "dolar_projetado": 5.6,
+      "por_categoria": {
+        "Moradia": 12520.44,
+        "Alimentacao": 7830.1,
+        "Saude": 8961.95,
+        "Educacao": 8812.58,
+        "Transporte": 3649.62,
+        "Lazer": 3430.43,
+        "Servicos_Outros": 1857.99
+      },
+      "eventos_demograficos": [
+        {
+          "ano": 2033,
+          "tipo": "ANS_FAIXA_ETARIA",
+          "membro": "Titular",
+          "idade": 49,
+          "descricao": "Titular (49a): faixa ANS 44-48 -> 49-53 (+23.5%)"
+        }
+      ]
+    },
+    {
+      "ano": 2034,
+      "total_nominal_brl": 49639.74,
+      "total_real_base_atual_brl": 35991.04,
+      "total_usd": 8864.24,
+      "ipca_anual_pct": 3.93,
+      "dolar_projetado": 5.6,
+      "por_categoria": {
+        "Moradia": 13018.32,
+        "Alimentacao": 8137.43,
+        "Saude": 9683.17,
+        "Educacao": 9433.23,
+        "Transporte": 3792.87,
+        "Lazer": 3643.81,
+        "Servicos_Outros": 1930.91
+      },
+      "eventos_demograficos": []
+    },
+    {
+      "ano": 2035,
+      "total_nominal_brl": 54144.42,
+      "total_real_base_atual_brl": 37774.48,
+      "total_usd": 9668.65,
+      "ipca_anual_pct": 3.93,
+      "dolar_projetado": 5.6,
+      "por_categoria": {
+        "Moradia": 13536.0,
+        "Alimentacao": 8456.82,
+        "Saude": 11287.85,
+        "Educacao": 11044.24,
+        "Transporte": 3941.74,
+        "Lazer": 3871.07,
+        "Servicos_Outros": 2006.7
+      },
+      "eventos_demograficos": [
+        {
+          "ano": 2035,
+          "tipo": "ANS_FAIXA_ETARIA",
+          "membro": "Conjuge",
+          "idade": 49,
+          "descricao": "Conjuge (49a): faixa ANS 44-48 -> 49-53 (+23.5%)"
+        },
+        {
+          "ano": 2035,
+          "tipo": "CICLO_ESCOLAR",
+          "membro": "Filho 2",
+          "idade": 18,
+          "descricao": "Filho 2 (18a): Ensino Medio -> Graduacao (+20.7% no ciclo)"
+        }
+      ]
+    },
+    {
+      "ano": 2036,
+      "total_nominal_brl": 51408.39,
+      "total_real_base_atual_brl": 34511.1,
+      "total_usd": 9180.07,
+      "ipca_anual_pct": 3.93,
+      "dolar_projetado": 5.6,
+      "por_categoria": {
+        "Moradia": 14074.27,
+        "Alimentacao": 8788.75,
+        "Saude": 12339.29,
+        "Educacao": 5911.03,
+        "Transporte": 4096.45,
+        "Lazer": 4113.14,
+        "Servicos_Outros": 2085.47
+      },
+      "eventos_demograficos": [
+        {
+          "ano": 2036,
+          "tipo": "CICLO_ESCOLAR",
+          "membro": "Filho 1",
+          "idade": 23,
+          "descricao": "Filho 1 (23a): Graduacao -> Formado (Encerrado) (encerramento da mensalidade)"
+        },
+        {
+          "ano": 2036,
+          "tipo": "ANS_FAIXA_ETARIA",
+          "membro": "Filho 2",
+          "idade": 19,
+          "descricao": "Filho 2 (19a): faixa ANS 0-18 -> 19-23 (+18.0%)"
+        }
+      ]
+    }
+  ],
+  "perfil_familiar": {
+    "ano_referencia": 2026,
+    "spread_saude_aa_pct": 4.5,
+    "spread_educacao_aa_pct": 3.0,
+    "aplicar_faixa_etaria_ans": true,
+    "aplicar_ciclo_escolar": true,
+    "membros": [
+      {
+        "nome": "Titular",
+        "papel": "titular",
+        "idade_atual": 42,
+        "peso_plano_saude": 1.0,
+        "em_idade_escolar": false
+      },
+      {
+        "nome": "Conjuge",
+        "papel": "conjuge",
+        "idade_atual": 40,
+        "peso_plano_saude": 1.0,
+        "em_idade_escolar": false
+      },
+      {
+        "nome": "Filho 1",
+        "papel": "filho",
+        "idade_atual": 13,
+        "peso_plano_saude": 0.5,
+        "em_idade_escolar": true
+      },
+      {
+        "nome": "Filho 2",
+        "papel": "filho",
+        "idade_atual": 9,
+        "peso_plano_saude": 0.5,
+        "em_idade_escolar": true
+      }
+    ],
+    "faixas_ans": [
+      {
+        "faixa": "0-18",
+        "min": 0,
+        "max": 18,
+        "fator": 1.0
+      },
+      {
+        "faixa": "19-23",
+        "min": 19,
+        "max": 23,
+        "fator": 1.18
+      },
+      {
+        "faixa": "24-28",
+        "min": 24,
+        "max": 28,
+        "fator": 1.36
+      },
+      {
+        "faixa": "29-33",
+        "min": 29,
+        "max": 33,
+        "fator": 1.56
+      },
+      {
+        "faixa": "34-38",
+        "min": 34,
+        "max": 38,
+        "fator": 1.8
+      },
+      {
+        "faixa": "39-43",
+        "min": 39,
+        "max": 43,
+        "fator": 2.1
+      },
+      {
+        "faixa": "44-48",
+        "min": 44,
+        "max": 48,
+        "fator": 2.55
+      },
+      {
+        "faixa": "49-53",
+        "min": 49,
+        "max": 53,
+        "fator": 3.15
+      },
+      {
+        "faixa": "54-58",
+        "min": 54,
+        "max": 58,
+        "fator": 3.95
+      },
+      {
+        "faixa": "59+",
+        "min": 59,
+        "max": 200,
+        "fator": 5.8
+      }
+    ],
+    "ciclos_escolares": [
+      {
+        "ciclo": "Creche",
+        "min": 0,
+        "max": 2,
+        "fator": 0.85
+      },
+      {
+        "ciclo": "Educacao Infantil",
+        "min": 3,
+        "max": 5,
+        "fator": 1.0
+      },
+      {
+        "ciclo": "Fundamental I",
+        "min": 6,
+        "max": 10,
+        "fator": 1.15
+      },
+      {
+        "ciclo": "Fundamental II",
+        "min": 11,
+        "max": 14,
+        "fator": 1.28
+      },
+      {
+        "ciclo": "Ensino Medio",
+        "min": 15,
+        "max": 17,
+        "fator": 1.45
+      },
+      {
+        "ciclo": "Graduacao",
+        "min": 18,
+        "max": 22,
+        "fator": 1.75
+      },
+      {
+        "ciclo": "Formado (Encerrado)",
+        "min": 23,
+        "max": 200,
+        "fator": 0.0
+      }
+    ]
+  }
 }
