@@ -9,7 +9,7 @@ from src.calculator import (
     calcular_inflacao_pessoal,
     validar_consistencia_matematica,
 )
-from src.loader import carregar_dados
+from src.loader import carregar_cache_bcb_opcional, carregar_dados, carregar_perfil_opcional
 from src.schemas import (
     DadosCarregados,
     Indexador,
@@ -128,3 +128,40 @@ def test_validar_consistencia_detecta_adulteracao() -> None:
 
     with pytest.raises(AssertionError):
         validar_consistencia_matematica(relatorio_inconsistente)
+
+
+def test_calculo_completo_com_bcb_reverso_e_projecao_futura() -> None:
+    dados = carregar_dados(permitir_resolucao_bcb=True)
+    cache_bcb = carregar_cache_bcb_opcional()
+    perfil = carregar_perfil_opcional()
+    assert cache_bcb is not None
+
+    relatorio = calcular_inflacao_pessoal(
+        dados,
+        cache_bcb=cache_bcb,
+        perfil=perfil,
+        horizonte_projecao_anos=10,
+    )
+
+    assert relatorio.metadados.fonte_series == "BCB_SGS_E_FOCUS"
+    assert relatorio.benchmarks is not None
+    assert relatorio.benchmarks.ipca_acumulado_pct > Decimal("30")
+    assert relatorio.benchmarks.selic_acumulada_pct > Decimal("50")
+    assert relatorio.benchmarks.dolar_ano_atual > Decimal("3")
+
+    # Simulador reverso deve gerar equivalentes menores no passado que hoje
+    assert len(relatorio.simulador_reverso) >= 10
+    reverso_2020 = next(r for r in relatorio.simulador_reverso if r.ano_passado == 2020)
+    assert reverso_2020.valor_equivalente_brl < relatorio.resumo_geral.total_atual_real
+    assert reverso_2020.valor_equivalente_usd > Decimal("0")
+
+    # Projecao futura de 10 anos (2027..2036) com eventos demograficos ANS e escolares
+    assert len(relatorio.projecao_futura) == 10
+    assert relatorio.projecao_futura[0].ano == 2027
+    assert relatorio.projecao_futura[-1].ano == 2036
+    assert relatorio.projecao_futura[-1].total_nominal_brl > relatorio.resumo_geral.total_atual_real
+
+    todos_eventos = [e for p in relatorio.projecao_futura for e in p.eventos_demograficos]
+    assert any(e["tipo"] == "ANS_FAIXA_ETARIA" for e in todos_eventos)
+    assert any(e["tipo"] == "CICLO_ESCOLAR" for e in todos_eventos)
+
