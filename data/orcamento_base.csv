@@ -1,0 +1,16 @@
+ano_base,categoria,subcategoria,valor_mensal_base,indexador_codigo
+2020,Moradia,Aluguel,4200.00,IGPM
+2020,Moradia,Condominio e IPTU,1200.00,IPCA_GERAL
+2020,Moradia,Energia Agua e Internet,800.00,IPCA_GERAL
+2020,Alimentacao,Supermercado,2600.00,IPCA_ALIM
+2020,Alimentacao,Restaurantes e Delivery,1200.00,IPCA_ALIM
+2020,Saude,Plano de Saude,1900.00,ANS_SAUDE
+2020,Saude,Farmacia e Consultas,500.00,IPCA_GERAL
+2020,Educacao,Escola dos Filhos,2100.00,EDUCACAO
+2020,Educacao,Idiomas e Cursos,500.00,EDUCACAO
+2020,Transporte,Combustivel e Manutencao,1400.00,IPCA_TRANSP
+2020,Transporte,Seguro e IPVA,600.00,IPCA_TRANSP
+2020,Lazer,Viagens e Passeios,1300.00,CUSTOM_50
+2020,Lazer,Streaming e Cultura,500.00,IPCA_GERAL
+2020,Servicos_Outros,Servicos Domesticos,700.00,IPCA_GERAL
+2020,Servicos_Outros,Assinaturas e Diversos,500.00,IPCA_GERAL

@@ -1,0 +1,8 @@
+indexador_codigo,descricao,ano_inicio,ano_fim,fator_acumulado
+IGPM,IGP-M Acumulado (Aluguel e Contratos Imobiliarios),2020,2026,1.5000
+IPCA_GERAL,IPCA Geral Acumulado (IBGE),2020,2026,1.3800
+IPCA_ALIM,IPCA Alimentacao e Bebidas,2020,2026,1.4600
+ANS_SAUDE,Reajuste Acumulado Planos de Saude (ANS),2020,2026,1.5600
+EDUCACAO,Reajuste Acumulado Mensalidades Escolares,2020,2026,1.4500
+IPCA_TRANSP,IPCA Transportes e Combustiveis,2020,2026,1.4000
+CUSTOM_50,Taxa Customizada (+50%),2020,2026,1.5000
