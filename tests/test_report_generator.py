@@ -118,9 +118,16 @@ def test_gerar_dashboard_fase2_quatro_abas_bcb_e_metodologia(tmp_path: Path) -> 
     assert 'data-tab="metodologia"' in html
     assert 'id="selectAnoBase"' in html
     assert 'id="selectAnoReverso"' in html
+    assert 'id="inputTotalBaseMensal"' in html
+    assert 'id="inputTotalAtualMensal"' in html
+    assert 'id="inputRevAtualMensal"' in html
     assert 'id="sliderSpreadSaude"' in html
     assert 'id="sliderSpreadEducacao"' in html
     assert 'id="familyEditor"' in html
-    assert "BCB SGS" in html
+    assert 'id="metodFooterMeta"' in html
+    assert "TOTAL ANUAL (x12 meses)" in html
     assert "RN 63 / RN 563" in html
+    assert "BCB SGS" not in html
+    assert "ExpectativasMercadoAnuais" not in html
+    assert "Series oficiais do Banco Central" not in html
 
