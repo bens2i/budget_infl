@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inflacao Pessoal ({{ relatorio.metadados.ano_base }} vs. {{ relatorio.metadados.ano_atual }})</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --slate: #475569;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .meta-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--slate);
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 340px;
+      width: 100%;
+    }
+
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-reset {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-reset:hover { opacity: 0.88; }
+
+    .sim-global {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .slider-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .slider-values {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) {
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--surface-alt);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    tr.cat-row {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    tr.sub-row td:first-child {
+      padding-left: 26px;
+      color: var(--slate);
+    }
+
+    .num-pos { color: var(--danger); font-weight: 600; }
+    .num-neg { color: var(--success); font-weight: 600; }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Simulador e Comparador de Inflacao Pessoal</h1>
+        <div class="subtitle">
+          Decomposicao entre <strong>Efeito Inflacao Setorial</strong> e <strong>Efeito Estilo de Vida</strong>
+          ({{ relatorio.metadados.ano_base }} &rarr; {{ relatorio.metadados.ano_atual }})
+        </div>
+      </div>
+      <div class="meta-badge" id="scenarioBadge">Cenario Real | Gerado em {{ relatorio.metadados.data_geracao_iso }}</div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Indicadores de Resumo">
+      <div class="card">
+        <div class="kpi-label">Gasto Base ({{ relatorio.metadados.ano_base }})</div>
+        <div class="kpi-value" id="kpiBase">--</div>
+        <div class="kpi-sub">Padrao de vida mensal original</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Corrigido pela Inflacao ({{ relatorio.metadados.ano_atual }})</div>
+        <div class="kpi-value" id="kpiCorrigido">--</div>
+        <div class="kpi-sub" id="kpiEfeitoInflacao">Efeito inflacao: --</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Gasto Atual Real ({{ relatorio.metadados.ano_atual }})</div>
+        <div class="kpi-value" id="kpiAtual">--</div>
+        <div class="kpi-sub" id="kpiVariacaoTotal">Variacao total: --</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Inflacao Pessoal Acumulada</div>
+        <div class="kpi-value" id="kpiInflacaoPct">--</div>
+        <div class="kpi-sub"><span class="tag tag-amber">Ponderada pela cesta familiar</span></div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Variacao de Estilo de Vida</div>
+        <div class="kpi-value" id="kpiEstiloVida">--</div>
+        <div class="kpi-sub" id="kpiEstiloTag">--</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <h2 class="section-title">Comparativo por Categoria (Base vs. Corrigido vs. Atual)</h2>
+        <p class="section-desc">Valores mensais em R$ atualizados em tempo real conforme os controles do simulador.</p>
+        <div class="chart-box">
+          <canvas id="comparisonChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Decomposicao da Variacao (R$)</h2>
+        <p class="section-desc">Quanto do aumento veio da inflacao setorial vs. mudanca de estilo de vida.</p>
+        <div class="chart-box">
+          <canvas id="decompositionChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Simulador Interativo">
+      <div class="sim-header">
+        <div>
+          <h2 class="section-title">Simulador Interativo ("E se?")</h2>
+          <p class="section-desc" style="margin-bottom: 0;">
+            Teste reducoes de gasto atual por categoria ou projete inflacao adicional futura com recalculo instantaneo.
+          </p>
+        </div>
+        <button type="button" class="btn-reset" id="btnReset">Restaurar Cenario Real</button>
+      </div>
+
+      <div class="sim-global">
+        <div style="flex: 1; min-width: 240px;">
+          <div class="slider-top">
+            <span>Projecao de Inflacao Adicional Futura (todas as categorias)</span>
+            <span id="projInflacaoLabel">+0,0%</span>
+          </div>
+          <input type="range" id="sliderProjInflacao" min="0" max="30" step="0.5" value="0" />
+        </div>
+        <div style="font-size: 0.85rem; color: var(--muted); max-width: 320px;">
+          Aplica um choque adicional uniforme sobre o valor corrigido pela inflacao para testar cenarios futuros.
+        </div>
+      </div>
+
+      <div class="sim-grid" id="categorySliders"></div>
+    </section>
+
+    <section class="card table-wrap" aria-label="Detalhamento por Categoria e Subcategoria">
+      <h2 class="section-title">Detalhamento por Categoria e Subcategoria</h2>
+      <p class="section-desc">Prova real por linha: Base + Efeito Inflacao + Efeito Estilo de Vida = Gasto Atual.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Categoria / Subcategoria</th>
+            <th>Indexador</th>
+            <th>Base ({{ relatorio.metadados.ano_base }})</th>
+            <th>Corrigido</th>
+            <th>Atual ({{ relatorio.metadados.ano_atual }})</th>
+            <th>Inflacao %</th>
+            <th>Efeito Inflacao</th>
+            <th>Estilo de Vida</th>
+          </tr>
+        </thead>
+        <tbody id="detailsTableBody"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      Simulador de Inflacao Pessoal &bull; Calculo deterministico em Decimal (ROUND_HALF_UP) &bull; Arquivo autocontido sem dependencia de servidor local.
+    </footer>
+  </div>
+
+  <script id="dados-relatorio" type="application/json">{{ dados_json_inline | safe }}</script>
+  <script>
+    const DADOS_ORIGINAIS = JSON.parse(document.getElementById("dados-relatorio").textContent);
+
+    const fmtBRL = (valor) => {
+      return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(valor);
+    };
+
+    const fmtSignedBRL = (valor) => {
+      const sinal = valor > 0 ? "+" : "";
+      return sinal + fmtBRL(valor);
+    };
+
+    const fmtPct = (valor) => {
+      const sinal = valor > 0 ? "+" : "";
+      return (
+        sinal +
+        new Intl.NumberFormat("pt-BR", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(valor) +
+        "%"
+      );
+    };
+
+    const state = {
+      inflacaoExtraPct: 0,
+      ajustesCategoriaPct: {},
+    };
+
+    DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
+      state.ajustesCategoriaPct[cat.categoria] = 0;
+    });
+
+    let comparisonChart = null;
+    let decompositionChart = null;
+
+    function calcularCenarioSimulado() {
+      const multInflacaoExtra = 1 + state.inflacaoExtraPct / 100;
+      let totalBase = 0;
+      let totalCorrigido = 0;
+      let totalAtual = 0;
+
+      const categoriasSimuladas = DADOS_ORIGINAIS.detalhamento_categorias.map((cat) => {
+        const multAtual = 1 + (state.ajustesCategoriaPct[cat.categoria] || 0) / 100;
+
+        const subsSimuladas = cat.subcategorias.map((sub) => {
+          const base = Number(sub.valor_mensal_base);
+          const corrigido = Number(sub.valor_corrigido_inflacao) * multInflacaoExtra;
+          const atual = Number(sub.valor_mensal_atual) * multAtual;
+          const efeitoInflacao = corrigido - base;
+          const efeitoEstiloVida = atual - corrigido;
+          const inflacaoPct = base > 0 ? ((corrigido / base) - 1) * 100 : 0;
+
+          return {
+            ...sub,
+            valor_mensal_base: base,
+            valor_corrigido_inflacao: corrigido,
+            valor_mensal_atual: atual,
+            efeito_inflacao_brl: efeitoInflacao,
+            efeito_estilo_vida_brl: efeitoEstiloVida,
+            inflacao_pessoal_acumulada_pct: inflacaoPct,
+          };
+        });
+
+        const catBase = subsSimuladas.reduce((acc, s) => acc + s.valor_mensal_base, 0);
+        const catCorrigido = subsSimuladas.reduce((acc, s) => acc + s.valor_corrigido_inflacao, 0);
+        const catAtual = subsSimuladas.reduce((acc, s) => acc + s.valor_mensal_atual, 0);
+        const catInflacaoBrl = catCorrigido - catBase;
+        const catEstiloVidaBrl = catAtual - catCorrigido;
+        const catInflacaoPct = catBase > 0 ? ((catCorrigido / catBase) - 1) * 100 : 0;
+
+        totalBase += catBase;
+        totalCorrigido += catCorrigido;
+        totalAtual += catAtual;
+
+        return {
+          categoria: cat.categoria,
+          total_base: catBase,
+          total_corrigido_inflacao: catCorrigido,
+          total_atual_real: catAtual,
+          efeito_inflacao_brl: catInflacaoBrl,
+          efeito_estilo_vida_brl: catEstiloVidaBrl,
+          inflacao_pessoal_acumulada_pct: catInflacaoPct,
+          subcategorias: subsSimuladas,
+        };
+      });
+
+      const efeitoInflacaoTotal = totalCorrigido - totalBase;
+      const efeitoEstiloVidaTotal = totalAtual - totalCorrigido;
+      const inflacaoPctTotal = totalBase > 0 ? ((totalCorrigido / totalBase) - 1) * 100 : 0;
+      const variacaoRealPctTotal = totalBase > 0 ? ((totalAtual / totalBase) - 1) * 100 : 0;
+
+      return {
+        resumo: {
+          total_base: totalBase,
+          total_corrigido_inflacao: totalCorrigido,
+          total_atual_real: totalAtual,
+          efeito_inflacao_brl: efeitoInflacaoTotal,
+          efeito_estilo_vida_brl: efeitoEstiloVidaTotal,
+          inflacao_pessoal_acumulada_pct: inflacaoPctTotal,
+          variacao_total_real_pct: variacaoRealPctTotal,
+        },
+        categorias: categoriasSimuladas,
+      };
+    }
+
+    function renderSliders() {
+      const container = document.getElementById("categorySliders");
+      container.innerHTML = "";
+
+      DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
+        const card = document.createElement("div");
+        card.className = "slider-card";
+
+        const labelId = `slider-label-${cat.categoria}`;
+        const valueId = `slider-val-${cat.categoria}`;
+        const inputId = `slider-input-${cat.categoria}`;
+
+        card.innerHTML = `
+          <div class="slider-top">
+            <span>${cat.categoria.replace("_", " / ")}</span>
+            <span id="${labelId}">0%</span>
+          </div>
+          <input type="range" id="${inputId}" min="-40" max="40" step="1" value="0" />
+          <div class="slider-values">
+            <span>Original: ${fmtBRL(cat.total_atual_real)}</span>
+            <strong id="${valueId}">${fmtBRL(cat.total_atual_real)}</strong>
+          </div>
+        `;
+
+        container.appendChild(card);
+
+        const input = document.getElementById(inputId);
+        input.addEventListener("input", (event) => {
+          const pct = Number(event.target.value);
+          state.ajustesCategoriaPct[cat.categoria] = pct;
+          document.getElementById(labelId).textContent = `${pct > 0 ? "+" : ""}${pct}%`;
+          atualizarDashboard();
+        });
+      });
+
+      const sliderProj = document.getElementById("sliderProjInflacao");
+      sliderProj.addEventListener("input", (event) => {
+        const pct = Number(event.target.value);
+        state.inflacaoExtraPct = pct;
+        document.getElementById("projInflacaoLabel").textContent =
+          `+${pct.toFixed(1).replace(".", ",")}%`;
+        atualizarDashboard();
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.inflacaoExtraPct = 0;
+        sliderProj.value = "0";
+        document.getElementById("projInflacaoLabel").textContent = "+0,0%";
+
+        DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
+          state.ajustesCategoriaPct[cat.categoria] = 0;
+          const inp = document.getElementById(`slider-input-${cat.categoria}`);
+          const lbl = document.getElementById(`slider-label-${cat.categoria}`);
+          if (inp) inp.value = "0";
+          if (lbl) lbl.textContent = "0%";
+        });
+        atualizarDashboard();
+      });
+    }
+
+    function renderCharts(cenario) {
+      if (typeof Chart === "undefined") {
+        return;
+      }
+
+      const labels = cenario.categorias.map((c) => c.categoria.replace("_", " / "));
+      const baseData = cenario.categorias.map((c) => Number(c.total_base.toFixed(2)));
+      const corrigidoData = cenario.categorias.map((c) => Number(c.total_corrigido_inflacao.toFixed(2)));
+      const atualData = cenario.categorias.map((c) => Number(c.total_atual_real.toFixed(2)));
+      const inflacaoData = cenario.categorias.map((c) => Number(c.efeito_inflacao_brl.toFixed(2)));
+      const estiloData = cenario.categorias.map((c) => Number(c.efeito_estilo_vida_brl.toFixed(2)));
+
+      if (!comparisonChart) {
+        const ctx1 = document.getElementById("comparisonChart").getContext("2d");
+        comparisonChart = new Chart(ctx1, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: `Base (${DADOS_ORIGINAIS.metadados.ano_base})`, data: baseData, backgroundColor: "#94a3b8", borderRadius: 4 },
+              { label: "Corrigido pela Inflacao", data: corrigidoData, backgroundColor: "#f59e0b", borderRadius: 4 },
+              { label: `Atual (${DADOS_ORIGINAIS.metadados.ano_atual})`, data: atualData, backgroundColor: "#2563eb", borderRadius: 4 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "top" },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtBRL(ctx.parsed.y)}`,
+                },
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: (v) => fmtBRL(v) },
+              },
+            },
+          },
+        });
+      } else {
+        comparisonChart.data.datasets[0].data = baseData;
+        comparisonChart.data.datasets[1].data = corrigidoData;
+        comparisonChart.data.datasets[2].data = atualData;
+        comparisonChart.update("none");
+      }
+
+      const estiloColors = estiloData.map((v) => (v > 0 ? "#dc2626" : "#059669"));
+
+      if (!decompositionChart) {
+        const ctx2 = document.getElementById("decompositionChart").getContext("2d");
+        decompositionChart = new Chart(ctx2, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: "Efeito Inflacao (R$)", data: inflacaoData, backgroundColor: "#f59e0b", borderRadius: 4 },
+              { label: "Efeito Estilo de Vida (R$)", data: estiloData, backgroundColor: estiloColors, borderRadius: 4 },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "top" },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtSignedBRL(ctx.parsed.x)}`,
+                },
+              },
+            },
+            scales: {
+              x: {
+                ticks: { callback: (v) => fmtBRL(v) },
+              },
+            },
+          },
+        });
+      } else {
+        decompositionChart.data.datasets[0].data = inflacaoData;
+        decompositionChart.data.datasets[1].data = estiloData;
+        decompositionChart.data.datasets[1].backgroundColor = estiloColors;
+        decompositionChart.update("none");
+      }
+    }
+
+    function renderTable(cenario) {
+      const tbody = document.getElementById("detailsTableBody");
+      let html = "";
+
+      cenario.categorias.forEach((cat) => {
+        const clsEstiloCat = cat.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
+        html += `
+          <tr class="cat-row">
+            <td>${cat.categoria.replace("_", " / ")}</td>
+            <td>--</td>
+            <td>${fmtBRL(cat.total_base)}</td>
+            <td>${fmtBRL(cat.total_corrigido_inflacao)}</td>
+            <td>${fmtBRL(cat.total_atual_real)}</td>
+            <td>${fmtPct(cat.inflacao_pessoal_acumulada_pct)}</td>
+            <td>${fmtSignedBRL(cat.efeito_inflacao_brl)}</td>
+            <td class="${clsEstiloCat}">${fmtSignedBRL(cat.efeito_estilo_vida_brl)}</td>
+          </tr>
+        `;
+
+        cat.subcategorias.forEach((sub) => {
+          const clsEstiloSub = sub.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
+          html += `
+            <tr class="sub-row">
+              <td>${sub.subcategoria}</td>
+              <td><span class="tag tag-primary">${sub.indexador_codigo}</span></td>
+              <td>${fmtBRL(sub.valor_mensal_base)}</td>
+              <td>${fmtBRL(sub.valor_corrigido_inflacao)}</td>
+              <td>${fmtBRL(sub.valor_mensal_atual)}</td>
+              <td>${fmtPct(sub.inflacao_pessoal_acumulada_pct)}</td>
+              <td>${fmtSignedBRL(sub.efeito_inflacao_brl)}</td>
+              <td class="${clsEstiloSub}">${fmtSignedBRL(sub.efeito_estilo_vida_brl)}</td>
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function atualizarDashboard() {
+      const cenario = calcularCenarioSimulado();
+      const r = cenario.resumo;
+
+      document.getElementById("kpiBase").textContent = fmtBRL(r.total_base);
+      document.getElementById("kpiCorrigido").textContent = fmtBRL(r.total_corrigido_inflacao);
+      document.getElementById("kpiEfeitoInflacao").textContent =
+        `Efeito inflacao: ${fmtSignedBRL(r.efeito_inflacao_brl)}`;
+      document.getElementById("kpiAtual").textContent = fmtBRL(r.total_atual_real);
+      document.getElementById("kpiVariacaoTotal").textContent =
+        `Variacao total real: ${fmtPct(r.variacao_total_real_pct)}`;
+      document.getElementById("kpiInflacaoPct").textContent = fmtPct(r.inflacao_pessoal_acumulada_pct);
+
+      const elEstilo = document.getElementById("kpiEstiloVida");
+      const elEstiloTag = document.getElementById("kpiEstiloTag");
+      elEstilo.textContent = fmtSignedBRL(r.efeito_estilo_vida_brl);
+
+      if (r.efeito_estilo_vida_brl > 0.005) {
+        elEstilo.style.color = "var(--danger)";
+        elEstiloTag.innerHTML = '<span class="tag tag-danger">Acima da inflacao (Lifestyle Creep)</span>';
+      } else if (r.efeito_estilo_vida_brl < -0.005) {
+        elEstilo.style.color = "var(--success)";
+        elEstiloTag.innerHTML = '<span class="tag tag-success">Abaixo da inflacao (Ganho Real)</span>';
+      } else {
+        elEstilo.style.color = "var(--text)";
+        elEstiloTag.innerHTML = '<span class="tag tag-primary">Neutro frente a inflacao</span>';
+      }
+
+      const simulado =
+        state.inflacaoExtraPct !== 0 ||
+        Object.values(state.ajustesCategoriaPct).some((v) => v !== 0);
+      document.getElementById("scenarioBadge").textContent = simulado
+        ? `Cenario Simulado | Inflacao extra +${state.inflacaoExtraPct.toFixed(1)}%`
+        : `Cenario Real | Gerado em ${DADOS_ORIGINAIS.metadados.data_geracao_iso}`;
+
+      cenario.categorias.forEach((cat) => {
+        const valEl = document.getElementById(`slider-val-${cat.categoria}`);
+        if (valEl) valEl.textContent = fmtBRL(cat.total_atual_real);
+      });
+
+      renderCharts(cenario);
+      renderTable(cenario);
+    }
+
+    renderSliders();
+    atualizarDashboard();
+  </script>
+</body>
+</html>
