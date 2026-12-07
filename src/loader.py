@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 from pandas.errors import EmptyDataError, ParserError
 
+from src.bcb_client import SERIES_SGS_PERCENTUAIS, carregar_cache_bcb
+from src.rules import PerfilFamiliar, carregar_perfil_familiar, perfil_padrao
 from src.schemas import (
     COLUNAS_GASTOS_ATUAIS,
     COLUNAS_INDEXADORES,
@@ -16,6 +19,11 @@ from src.schemas import (
     Indexador,
     ItemGastoAtual,
     ItemOrcamentoBase,
+    validar_ano,
+)
+
+INDEXADORES_DINAMICOS_SUPORTADOS: frozenset[str] = frozenset(
+    set(SERIES_SGS_PERCENTUAIS.keys()) | {"DOLAR_PTAX", "ANS_SAUDE", "EDUCACAO"}
 )
 
 logger = logging.getLogger(__name__)
@@ -184,11 +192,34 @@ def carregar_indexadores(caminho: Path) -> dict[tuple[str, int, int], Indexador]
     return indexadores
 
 
+def carregar_cache_bcb_opcional(diretorio_dados: Path | None = None) -> dict[str, Any] | None:
+    """Carrega data/series_bcb.json se existir; caso contrario retorna None."""
+    pasta = diretorio_dados if diretorio_dados is not None else DIR_DADOS_PADRAO
+    caminho = pasta / "series_bcb.json"
+    if not caminho.exists():
+        return None
+    return carregar_cache_bcb(caminho)
+
+
+def carregar_perfil_opcional(
+    diretorio_dados: Path | None = None,
+    ano_referencia: int = 2026,
+) -> PerfilFamiliar:
+    """Carrega data/perfil_familiar.json se existir; caso contrario usa o perfil padrao."""
+    pasta = diretorio_dados if diretorio_dados is not None else DIR_DADOS_PADRAO
+    caminho = pasta / "perfil_familiar.json"
+    if not caminho.exists():
+        return perfil_padrao(ano_referencia=ano_referencia)
+    return carregar_perfil_familiar(caminho)
+
+
 def carregar_dados(
     diretorio_dados: Path | None = None,
     arquivo_base: Path | None = None,
     arquivo_atuais: Path | None = None,
     arquivo_indexadores: Path | None = None,
+    ano_base_override: int | None = None,
+    permitir_resolucao_bcb: bool = False,
 ) -> DadosCarregados:
     """Carrega todos os CSVs e valida integridade temporal e referencial."""
     pasta = diretorio_dados if diretorio_dados is not None else DIR_DADOS_PADRAO
@@ -202,7 +233,11 @@ def carregar_dados(
     gastos_atuais = carregar_gastos_atuais(caminho_atuais)
     indexadores = carregar_indexadores(caminho_indexadores)
 
-    ano_base = orcamento_base[0].ano_base
+    ano_base = (
+        validar_ano(ano_base_override, "ano_base_override")
+        if ano_base_override is not None
+        else orcamento_base[0].ano_base
+    )
     ano_atual = gastos_atuais[0].ano_atual
 
     if ano_atual < ano_base:
@@ -212,7 +247,12 @@ def carregar_dados(
 
     for item in orcamento_base:
         chave_idx = (item.indexador_codigo, ano_base, ano_atual)
-        if chave_idx not in indexadores:
+        tem_csv = chave_idx in indexadores
+        tem_dinamico = permitir_resolucao_bcb and (
+            item.indexador_codigo in INDEXADORES_DINAMICOS_SUPORTADOS
+            or any(cod == item.indexador_codigo for cod, _, _ in indexadores)
+        )
+        if not tem_csv and not tem_dinamico:
             msg = (
                 f"Indexador '{item.indexador_codigo}' nao encontrado em {caminho_indexadores.name} "
                 f"para o periodo ({ano_base}, {ano_atual})."

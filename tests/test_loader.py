@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.loader import carregar_dados
+from src.loader import carregar_cache_bcb_opcional, carregar_dados, carregar_perfil_opcional
 
 
 def _escrever_csvs_validos(pasta: Path) -> None:
@@ -138,3 +138,18 @@ def test_erro_ano_atual_menor_que_ano_base(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="nao pode ser menor"):
         carregar_dados(tmp_path)
+
+
+def test_carregar_dados_com_ano_base_override_e_contexto_bcb() -> None:
+    dados = carregar_dados(ano_base_override=2015, permitir_resolucao_bcb=True)
+    assert dados.ano_base == 2015
+    assert dados.ano_atual == 2026
+
+    cache = carregar_cache_bcb_opcional()
+    assert cache is not None
+    assert "IPCA_GERAL" in cache["series_anuais"]
+
+    perfil = carregar_perfil_opcional()
+    assert perfil.spread_saude_aa_pct == Decimal("4.50")
+    assert perfil.spread_educacao_aa_pct == Decimal("3.00")
+
