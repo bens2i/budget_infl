@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inflacao Pessoal ({{ relatorio.metadados.ano_base }} vs. {{ relatorio.metadados.ano_atual }})</title>
+  <title>Simulador de Inflacao Pessoal — BCB, Reverso, Projecao e Metodologia</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6fa;
+      --bg: #f3f6fb;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
       --primary: #2563eb;
+      --primary-dark: #1d4ed8;
       --primary-soft: #dbeafe;
       --amber: #d97706;
       --amber-soft: #fef3c7;
@@ -21,9 +22,11 @@
       --danger-soft: #fee2e2;
       --success: #059669;
       --success-soft: #d1fae5;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
       --slate: #475569;
       --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; }
@@ -36,49 +39,85 @@
       line-height: 1.5;
     }
 
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 24px 20px 48px;
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18);
     }
 
-    header {
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .topbar-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 24px;
+      padding-bottom: 14px;
     }
 
-    header h1 {
+    .topbar h1 {
       margin: 0;
-      font-size: 1.75rem;
+      font-size: 1.35rem;
       letter-spacing: -0.02em;
     }
 
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 4px;
-    }
-
-    .meta-badge {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
+    .topbar-sub {
       font-size: 0.85rem;
-      color: var(--slate);
-      box-shadow: var(--shadow);
+      color: #94a3b8;
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #e2e8f0;
     }
+
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: #60a5fa;
+      background: rgba(96, 165, 250, 0.12);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 52px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .card {
       background: var(--surface);
@@ -86,33 +125,103 @@
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    select, input[type="number"], input[type="text"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
     }
 
     .kpi-label {
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
     }
 
     .kpi-value {
-      font-size: 1.6rem;
+      font-size: 1.52rem;
       font-weight: 700;
       margin: 6px 0 4px;
       letter-spacing: -0.02em;
     }
 
-    .kpi-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .bench-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
+
+    .bench-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bench-item span { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .bench-item strong { font-size: 1.1rem; color: var(--text); }
+    .bench-item small { font-size: 0.78rem; color: var(--slate); }
 
     .tag {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
     }
 
@@ -120,76 +229,48 @@
     .tag-success { background: var(--success-soft); color: var(--success); }
     .tag-amber { background: var(--amber-soft); color: var(--amber); }
     .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
 
     .charts-grid {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 20px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .charts-grid { grid-template-columns: 1fr; }
     }
 
-    .section-title {
-      margin: 0 0 4px;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
+    .section-title { margin: 0 0 4px; font-size: 1.08rem; font-weight: 700; }
+    .section-desc { margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
 
-    .section-desc {
-      margin: 0 0 16px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    .chart-box { position: relative; height: 330px; width: 100%; }
+    .chart-box-tall { position: relative; height: 370px; width: 100%; }
 
-    .chart-box {
-      position: relative;
-      height: 340px;
-      width: 100%;
-    }
-
-    .sim-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .btn-reset {
-      background: var(--text);
-      color: #fff;
-      border: none;
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
       border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 0.88rem;
+      padding: 8px 14px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s ease;
+      transition: all 0.15s ease;
     }
 
-    .btn-reset:hover { opacity: 0.88; }
-
-    .sim-global {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .btn:hover { background: #e2e8f0; }
+    .btn-dark { background: var(--text); color: #fff; border-color: var(--text); }
+    .btn-dark:hover { opacity: 0.88; background: var(--text); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-preset.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .sim-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 12px;
     }
 
     .slider-card {
@@ -204,538 +285,1598 @@
       justify-content: space-between;
       align-items: baseline;
       margin-bottom: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
     .slider-values {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 4px;
     }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-      cursor: pointer;
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .rules-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 24px;
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
+
+    .member-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .events-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 10px;
+    }
+
+    .event-item {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .event-item.ans { border-left-color: var(--danger); background: #fff5f5; }
+    .event-item.educ { border-left-color: var(--purple); background: #f5f3ff; }
+
+    .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     th, td {
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-bottom: 1px solid var(--border);
       text-align: right;
       white-space: nowrap;
     }
 
     th:first-child, td:first-child,
-    th:nth-child(2), td:nth-child(2) {
-      text-align: left;
-    }
+    th:nth-child(2), td:nth-child(2) { text-align: left; }
 
     thead th {
       background: var(--surface-alt);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
     }
 
-    tr.cat-row {
-      background: #f1f5f9;
-      font-weight: 700;
-    }
-
-    tr.sub-row td:first-child {
-      padding-left: 26px;
-      color: var(--slate);
-    }
+    tr.cat-row { background: #f1f5f9; font-weight: 700; }
+    tr.sub-row td:first-child { padding-left: 24px; color: var(--slate); }
 
     .num-pos { color: var(--danger); font-weight: 600; }
     .num-neg { color: var(--success); font-weight: 600; }
 
+    .formula-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86rem;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
     footer {
       margin-top: 28px;
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Simulador e Comparador de Inflacao Pessoal</h1>
-        <div class="subtitle">
-          Decomposicao entre <strong>Efeito Inflacao Setorial</strong> e <strong>Efeito Estilo de Vida</strong>
-          ({{ relatorio.metadados.ano_base }} &rarr; {{ relatorio.metadados.ano_atual }})
-        </div>
-      </div>
-      <div class="meta-badge" id="scenarioBadge">Cenario Real | Gerado em {{ relatorio.metadados.data_geracao_iso }}</div>
-    </header>
-
-    <section class="kpi-grid" aria-label="Indicadores de Resumo">
-      <div class="card">
-        <div class="kpi-label">Gasto Base ({{ relatorio.metadados.ano_base }})</div>
-        <div class="kpi-value" id="kpiBase">--</div>
-        <div class="kpi-sub">Padrao de vida mensal original</div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Corrigido pela Inflacao ({{ relatorio.metadados.ano_atual }})</div>
-        <div class="kpi-value" id="kpiCorrigido">--</div>
-        <div class="kpi-sub" id="kpiEfeitoInflacao">Efeito inflacao: --</div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Gasto Atual Real ({{ relatorio.metadados.ano_atual }})</div>
-        <div class="kpi-value" id="kpiAtual">--</div>
-        <div class="kpi-sub" id="kpiVariacaoTotal">Variacao total: --</div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Inflacao Pessoal Acumulada</div>
-        <div class="kpi-value" id="kpiInflacaoPct">--</div>
-        <div class="kpi-sub"><span class="tag tag-amber">Ponderada pela cesta familiar</span></div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Variacao de Estilo de Vida</div>
-        <div class="kpi-value" id="kpiEstiloVida">--</div>
-        <div class="kpi-sub" id="kpiEstiloTag">--</div>
-      </div>
-    </section>
-
-    <section class="charts-grid">
-      <div class="card">
-        <h2 class="section-title">Comparativo por Categoria (Base vs. Corrigido vs. Atual)</h2>
-        <p class="section-desc">Valores mensais em R$ atualizados em tempo real conforme os controles do simulador.</p>
-        <div class="chart-box">
-          <canvas id="comparisonChart"></canvas>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="section-title">Decomposicao da Variacao (R$)</h2>
-        <p class="section-desc">Quanto do aumento veio da inflacao setorial vs. mudanca de estilo de vida.</p>
-        <div class="chart-box">
-          <canvas id="decompositionChart"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <section class="card" aria-label="Simulador Interativo">
-      <div class="sim-header">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-head">
         <div>
-          <h2 class="section-title">Simulador Interativo ("E se?")</h2>
-          <p class="section-desc" style="margin-bottom: 0;">
-            Teste reducoes de gasto atual por categoria ou projete inflacao adicional futura com recalculo instantaneo.
+          <h1>Simulador e Comparador de Inflacao Pessoal</h1>
+          <div class="topbar-sub">
+            Series oficiais do Banco Central (IPCA, IGP-M, Dolar PTAX, Selic, Focus) + Regras ANS e Ciclo Escolar
+          </div>
+        </div>
+        <div class="meta-pill" id="scenarioBadge">
+          Fonte: {{ relatorio.metadados.fonte_series }} | Gerado em {{ relatorio.metadados.data_geracao_iso }}
+        </div>
+      </div>
+
+      <nav class="tabs-nav" role="tablist" aria-label="Secoes do Simulador">
+        <button class="tab-btn active" data-tab="comparador" role="tab">1. Comparador (Passado &rarr; Atual)</button>
+        <button class="tab-btn" data-tab="reverso" role="tab">2. Simulador Reverso (Atual &rarr; Passado)</button>
+        <button class="tab-btn" data-tab="projecao" role="tab">3. Projecao Futura (Focus + Idades)</button>
+        <button class="tab-btn" data-tab="metodologia" role="tab">4. Metodologia e Fontes</button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- ===================== ABA 1: COMPARADOR ===================== -->
+    <section id="tab-comparador" class="tab-panel active">
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="selectAnoBase">Ano-Base da Comparacao:</label>
+          <select id="selectAnoBase"></select>
+          <span class="tag tag-primary" id="labelPeriodoComp">--</span>
+        </div>
+        <div class="control-group">
+          <button type="button" class="btn btn-dark" id="btnReset">Restaurar Cenario Real</button>
+        </div>
+      </div>
+
+      <div class="bench-strip" id="benchmarksStrip">
+        <div class="bench-item"><span>IPCA Geral (BCB 433)</span><strong id="benchIpca">--</strong><small>Inflacao oficial no periodo</small></div>
+        <div class="bench-item"><span>IGP-M (BCB 189)</span><strong id="benchIgpm">--</strong><small>Alugueis e contratos</small></div>
+        <div class="bench-item"><span>Selic Acumulada (BCB 4390)</span><strong id="benchSelic">--</strong><small>Custo de oportunidade</small></div>
+        <div class="bench-item"><span>Dolar PTAX (BCB 3698)</span><strong id="benchDolar">--</strong><small id="benchDolarSub">--</small></div>
+      </div>
+
+      <section class="kpi-grid" aria-label="Indicadores de Resumo">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiBase">Gasto Base</div>
+          <div class="kpi-value" id="kpiBase">--</div>
+          <div class="kpi-sub" id="kpiBaseUsd">Padrao de vida original</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiCorr">Corrigido pela Inflacao</div>
+          <div class="kpi-value" id="kpiCorrigido">--</div>
+          <div class="kpi-sub" id="kpiEfeitoInflacao">Efeito inflacao: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiAtual">Gasto Atual Real</div>
+          <div class="kpi-value" id="kpiAtual">--</div>
+          <div class="kpi-sub" id="kpiVariacaoTotal">Variacao total: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inflacao Pessoal Acumulada</div>
+          <div class="kpi-value" id="kpiInflacaoPct">--</div>
+          <div class="kpi-sub"><span class="tag tag-amber">Ponderada pela cesta familiar</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Variacao de Estilo de Vida</div>
+          <div class="kpi-value" id="kpiEstiloVida">--</div>
+          <div class="kpi-sub" id="kpiEstiloTag">--</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Comparativo por Categoria (Base vs. Corrigido vs. Atual)</h2>
+          <p class="section-desc">Valores mensais em R$ atualizados instantaneamente ao mudar o ano-base, spreads ou sliders.</p>
+          <div class="chart-box"><canvas id="comparisonChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Decomposicao da Variacao (R$)</h2>
+          <p class="section-desc">Quanto veio da inflacao setorial/etaria vs. mudanca de estilo de vida.</p>
+          <div class="chart-box"><canvas id="decompositionChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:20px" aria-label="Simulador Interativo">
+        <h2 class="section-title">Simulador Interativo ("E se?") &amp; Spreads Editaveis</h2>
+        <p class="section-desc">
+          Ajuste os spreads de Saude e Educacao (padroes sugeridos: +4,5% e +3,0% a.a. acima do IPCA), ative/desative regras etarias ou teste cortes de gasto por categoria.
+        </p>
+
+        <div class="rules-box">
+          <div>
+            <div class="slider-top">
+              <span>Spread Saude (acima IPCA a.a.)</span>
+              <span id="lblSpreadSaude">+4,5%</span>
+            </div>
+            <input type="range" id="sliderSpreadSaude" min="0" max="15" step="0.5" value="4.5" />
+            <label style="font-size:0.8rem;display:flex;gap:6px;align-items:center;margin-top:6px;">
+              <input type="checkbox" id="chkAnsFaixas" checked /> Aplicar faixas etarias ANS (RN 63/563)
+            </label>
+          </div>
+          <div>
+            <div class="slider-top">
+              <span>Spread Educacao (acima IPCA a.a.)</span>
+              <span id="lblSpreadEducacao">+3,0%</span>
+            </div>
+            <input type="range" id="sliderSpreadEducacao" min="0" max="15" step="0.5" value="3.0" />
+            <label style="font-size:0.8rem;display:flex;gap:6px;align-items:center;margin-top:6px;">
+              <input type="checkbox" id="chkCicloEscolar" checked /> Aplicar ciclo escolar por idade
+            </label>
+          </div>
+          <div>
+            <div class="slider-top">
+              <span>Choque Adicional de Inflacao (global)</span>
+              <span id="projInflacaoLabel">+0,0%</span>
+            </div>
+            <input type="range" id="sliderProjInflacao" min="0" max="30" step="0.5" value="0" />
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">
+              Aplica um choque extra uniforme sobre o valor corrigido no comparador.
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-grid" id="categorySliders"></div>
+      </section>
+
+      <section class="card table-wrap" aria-label="Detalhamento por Categoria e Subcategoria">
+        <h2 class="section-title">Detalhamento por Categoria e Subcategoria</h2>
+        <p class="section-desc">Prova real por linha: Base + Efeito Inflacao + Efeito Estilo de Vida = Gasto Atual.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria / Subcategoria</th>
+              <th>Indexador</th>
+              <th id="thBaseAno">Base</th>
+              <th>Corrigido</th>
+              <th id="thAtualAno">Atual</th>
+              <th>Inflacao %</th>
+              <th>Efeito Inflacao</th>
+              <th>Estilo de Vida</th>
+            </tr>
+          </thead>
+          <tbody id="detailsTableBody"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ===================== ABA 2: SIMULADOR REVERSO ===================== -->
+    <section id="tab-reverso" class="tab-panel">
+      <div class="controls-bar">
+        <div class="control-group" style="flex:1;min-width:260px;">
+          <label for="selectAnoReverso">Quanto meu gasto atual equivaleria em:</label>
+          <select id="selectAnoReverso"></select>
+          <input type="range" id="sliderAnoReverso" min="2005" max="2025" step="1" value="2018" style="max-width:260px;" />
+        </div>
+        <div class="control-group">
+          <span class="tag tag-purple" id="badgeReversoInfo">Deflator pela cesta pessoal + BCB</span>
+        </div>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblRevAtual">Gasto Atual de Referencia</div>
+          <div class="kpi-value" id="kpiRevAtual">--</div>
+          <div class="kpi-sub" id="kpiRevAtualUsd">Equivalente em US$ hoje</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblRevPassado">Equivalente no Ano Escolhido</div>
+          <div class="kpi-value" style="color:var(--primary)" id="kpiRevEquivalente">--</div>
+          <div class="kpi-sub" id="kpiRevEquivSub">Mesmo padrao de vida na epoca</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblRevUsd">Equivalente em Dolares na Epoca</div>
+          <div class="kpi-value" id="kpiRevUsd">--</div>
+          <div class="kpi-sub" id="kpiRevDolarCotacao">PTAX media do ano</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inflacao Pessoal ate Hoje</div>
+          <div class="kpi-value" style="color:var(--amber)" id="kpiRevInflacao">--</div>
+          <div class="kpi-sub" id="kpiRevSelic">Selic no mesmo periodo: --</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Curva Historica de Equivalencia (R$ ao longo dos anos)</h2>
+          <p class="section-desc">Quanto o seu gasto mensal atual custaria em cada ano do passado (pela sua cesta).</p>
+          <div class="chart-box"><canvas id="reversoLineChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Por Categoria: Ano Passado vs. Atual</h2>
+          <p class="section-desc">Deflacao individual respeitando o indexador setorial e regras etarias de cada item.</p>
+          <div class="chart-box"><canvas id="reversoBarChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="card table-wrap" style="margin-top:20px">
+        <h2 class="section-title">Detalhamento do Deflator Reverso por Categoria</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Regra / Indexador Principal</th>
+              <th id="thRevPassado">Equivalente no Passado</th>
+              <th id="thRevAtual">Gasto Atual</th>
+              <th>Fator Acumulado</th>
+              <th>Inflacao no Periodo</th>
+            </tr>
+          </thead>
+          <tbody id="reversoTableBody"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ===================== ABA 3: PROJECAO FUTURA ===================== -->
+    <section id="tab-projecao" class="tab-panel">
+      <div class="controls-bar">
+        <div class="control-group">
+          <label>Cenario Macro:</label>
+          <button type="button" class="btn btn-preset" data-preset="conservador">Conservador</button>
+          <button type="button" class="btn btn-preset active" data-preset="base">Base (Focus BCB)</button>
+          <button type="button" class="btn btn-preset" data-preset="estresse">Estresse</button>
+        </div>
+        <div class="control-group">
+          <label for="sliderHorizonte">Horizonte:</label>
+          <input type="range" id="sliderHorizonte" min="1" max="15" step="1" value="10" style="width:140px;" />
+          <strong id="lblHorizonte">10 anos</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Premissas da Projecao e Composicao Familiar (Editaveis)</h2>
+        <p class="section-desc">Base pre-carregada com as expectativas medianas do Boletim Focus (BCB Olinda). Edite choques ou idades para ver os saltos de faixa ANS e ciclos escolares em tempo real.</p>
+
+        <div class="sim-grid">
+          <div class="slider-card">
+            <div class="slider-top"><span>Choque IPCA anual (p.p. sobre Focus)</span><span id="lblChoqueIpca">0,0 p.p.</span></div>
+            <input type="range" id="sliderChoqueIpca" min="-2" max="6" step="0.25" value="0" />
+            <div class="slider-values"><span>Focus base: <span id="focusIpcaInfo">--</span></span><span>Longo prazo editavel</span></div>
+          </div>
+          <div class="slider-card">
+            <div class="slider-top"><span>Choque IGP-M anual (p.p. sobre Focus)</span><span id="lblChoqueIgpm">0,0 p.p.</span></div>
+            <input type="range" id="sliderChoqueIgpm" min="-3" max="8" step="0.25" value="0" />
+            <div class="slider-values"><span>Focus base: <span id="focusIgpmInfo">--</span></span><span>Alugueis e contratos</span></div>
+          </div>
+          <div class="slider-card">
+            <div class="slider-top"><span>Variacao Adicional do Dolar (%)</span><span id="lblChoqueDolar">0%</span></div>
+            <input type="range" id="sliderChoqueDolar" min="-20" max="40" step="2" value="0" />
+            <div class="slider-values"><span>Focus base: <span id="focusDolarInfo">--</span></span><span>Impacta equivalencia US$</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:0.92rem;">Idades dos Membros da Familia (em <span id="lblAnoRefFamilia">--</span>) — altera faixas ANS e ciclo escolar:</strong>
+          <button type="button" class="btn" id="btnAddMembro">+ Adicionar Filho/Dependente</button>
+        </div>
+        <div class="family-grid" id="familyEditor"></div>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblProjFinal">Gasto Mensal Nominal Projetado</div>
+          <div class="kpi-value" style="color:var(--danger)" id="kpiProjNominal">--</div>
+          <div class="kpi-sub" id="kpiProjCrescimento">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gasto Real (a Precos de Hoje)</div>
+          <div class="kpi-value" style="color:var(--primary)" id="kpiProjReal">--</div>
+          <div class="kpi-sub" id="kpiProjRealSub">Descontado o IPCA projetado</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Equivalente em Dolares (Ano Final)</div>
+          <div class="kpi-value" id="kpiProjUsd">--</div>
+          <div class="kpi-sub" id="kpiProjDolarSub">Dolar projetado</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Eventos Demograficos no Horizonte</div>
+          <div class="kpi-value" style="color:var(--purple)" id="kpiProjEventos">--</div>
+          <div class="kpi-sub">Saltos ANS + transicoes escolares</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Trajetoria Anual Projetada (Nominal vs. Real vs. Apenas IPCA)</h2>
+          <p class="section-desc">A distancia entre a linha azul (cesta pessoal) e a tracejada (so IPCA) mostra o peso de Saude, Educacao e Idade.</p>
+          <div class="chart-box-tall"><canvas id="projecaoLineChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Composicao Projetada por Categoria (R$/mes)</h2>
+          <p class="section-desc">Evolucao empilhada das 7 categorias ao longo dos proximos anos.</p>
+          <div class="chart-box-tall"><canvas id="projecaoStackChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:20px">
+        <h2 class="section-title">Linha do Tempo de Eventos Demograficos (ANS &amp; Ciclo Escolar)</h2>
+        <p class="section-desc">Anos exatos em que cada membro da familia muda de faixa etaria do plano de saude ou de etapa escolar.</p>
+        <div class="events-list" id="eventosTimeline"></div>
+      </section>
+
+      <section class="card table-wrap">
+        <h2 class="section-title">Tabela Anual da Projecao Futura</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Ano</th>
+              <th>IPCA Proj.</th>
+              <th>Nominal (R$/mes)</th>
+              <th>Real Hoje (R$/mes)</th>
+              <th>Em US$/mes</th>
+              <th>Saude (R$)</th>
+              <th>Educacao (R$)</th>
+              <th>Eventos</th>
+            </tr>
+          </thead>
+          <tbody id="projecaoTableBody"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ===================== ABA 4: METODOLOGIA ===================== -->
+    <section id="tab-metodologia" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">Metodologia Completa, Fontes Oficiais e Formulas</h2>
+        <p class="section-desc">
+          Esta pagina abre na mesma aba sem reiniciar sua simulacao. Todas as contas do backend Python sao executadas em <code>decimal.Decimal</code> (precisao integral nos calculos intermediarios e arredondamento <code>ROUND_HALF_UP</code> apenas na exportacao final) com prova real obrigatoria (&lt; R$ 0,01).
+        </p>
+
+        <h3>1. Fontes Oficiais do Banco Central do Brasil (BCB)</h3>
+        <p style="font-size:0.9rem;color:var(--slate);">
+          Os dados historicos sao coletados das APIs publicas do BCB (sem chave e sem bibliotecas pagas) e gravados em cache offline auditavel (<code>data/series_bcb.json</code>). Ultima sincronizacao deste relatorio: <strong id="metodSyncDate">--</strong>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Codigo Interno</th>
+                <th>Fonte / Codigo Oficial</th>
+                <th>Descricao</th>
+                <th>Uso no Simulador</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>IPCA_GERAL</code></td><td>BCB SGS <strong>433</strong></td><td>IPCA Geral (IBGE — variacao mensal %)</td><td>Base da inflacao geral, Saude e Educacao</td></tr>
+              <tr><td><code>IGPM</code></td><td>BCB SGS <strong>189</strong></td><td>IGP-M (FGV — variacao mensal %)</td><td>Contratos de aluguel e reajustes imobiliarios</td></tr>
+              <tr><td><code>DOLAR_PTAX</code></td><td>BCB SGS <strong>3698</strong></td><td>Dolar Comercial PTAX Venda (media mensal R$/US$)</td><td>Conversao em US$ e variacao cambial</td></tr>
+              <tr><td><code>SELIC</code></td><td>BCB SGS <strong>4390</strong></td><td>Taxa Selic acumulada no mes (%)</td><td>Benchmark de custo de oportunidade</td></tr>
+              <tr><td><code>IPCA_ALIM</code></td><td>BCB SGS <strong>1635</strong></td><td>IPCA — Alimentacao e Bebidas (mensal %)</td><td>Supermercado, restaurantes e delivery</td></tr>
+              <tr><td><code>IPCA_HAB</code></td><td>BCB SGS <strong>1636</strong></td><td>IPCA — Habitacao (mensal %)</td><td>Despesas habitacionais</td></tr>
+              <tr><td><code>IPCA_TRANSP</code></td><td>BCB SGS <strong>1639</strong></td><td>IPCA — Transportes (mensal %)</td><td>Combustivel, manutencao, seguro e IPVA</td></tr>
+              <tr><td><code>IPCA_SAUDE</code></td><td>BCB SGS <strong>1641</strong></td><td>IPCA — Saude e Cuidados Pessoais</td><td>Referencia oficial IBGE para saude</td></tr>
+              <tr><td><code>IPCA_DESP_PESS</code></td><td>BCB SGS <strong>1642</strong></td><td>IPCA — Despesas Pessoais</td><td>Lazer, servicos e cultura</td></tr>
+              <tr><td><code>IPCA_EDUC</code></td><td>BCB SGS <strong>1643</strong></td><td>IPCA — Educacao</td><td>Referencia oficial IBGE para educacao</td></tr>
+              <tr><td><code>Boletim Focus</code></td><td>BCB Olinda <strong>ExpectativasMercadoAnuais</strong></td><td>Mediana anual de IPCA, IGP-M, Cambio e Selic</td><td>Base inicial da Projecao Futura (Aba 3)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="card">
+          <h3>2. Formulas Deterministicas (Comparador e Reverso)</h3>
+          <p style="font-size:0.88rem;color:var(--slate);"><strong>Composicao Anual de Series Mensais:</strong></p>
+          <div class="formula-box">Fator_Anual(Y) = PROD_{m=1..12} (1 + taxa_mensal(Y, m) / 100)
+Fator_Periodo(A -> B) = PROD_{y=A+1..B} Fator_Anual(y)</div>
+
+          <p style="font-size:0.88rem;color:var(--slate);"><strong>Decomposicao Passado &rarr; Atual (Aba 1):</strong></p>
+          <div class="formula-box">Valor_Corrigido = Valor_Base * Fator_Periodo(Ano_Base -> Ano_Atual)
+Efeito_Inflacao = Valor_Corrigido - Valor_Base
+Efeito_Estilo_Vida = Valor_Atual - Valor_Corrigido
+Prova_Real: Valor_Base + Efeito_Inflacao + Efeito_Estilo_Vida == Valor_Atual</div>
+
+          <p style="font-size:0.88rem;color:var(--slate);"><strong>Deflator Reverso Atual &rarr; Passado (Aba 2):</strong></p>
+          <div class="formula-box">Equivalente_Passado(Y) = Valor_Atual / Fator_Periodo(Y -> Ano_Atual)
+Equivalente_USD(Y) = Equivalente_Passado(Y) / Dolar_PTAX_Medio(Y)</div>
+        </div>
+
+        <div class="card">
+          <h3>3. Regras de Saude (ANS) e Educacao (Idade)</h3>
+          <p style="font-size:0.88rem;color:var(--slate);">
+            Planos de saude e escolas privadas historicamente sobem acima do IPCA geral (inflacao medica / VCMH e dissidio docente) e sofrem saltos discretos ligados a idade.
+          </p>
+          <div class="formula-box">Fator_Saude(A -> B) = Fator_IPCA(A -> B)
+                    * (1 + spread_saude_aa)^(B - A)
+                    * (Peso_ANS(B) / Peso_ANS(A))
+
+Fator_Educacao(A -> B) = Fator_IPCA(A -> B)
+                       * (1 + spread_educ_aa)^(B - A)
+                       * (Peso_Ciclo(B) / Peso_Ciclo(A))</div>
+          <p style="font-size:0.86rem;color:var(--slate);">
+            Os spreads padrao sugeridos sao <strong>+4,50% a.a.</strong> para Saude e <strong>+3,00% a.a.</strong> para Educacao — ambos totalmente editaveis pelo usuario tanto em <code>data/perfil_familiar.json</code> quanto nos sliders do painel.
+          </p>
+          <p style="font-size:0.86rem;color:var(--slate);">
+            <strong>Regras Regulatorias ANS (RN 63 / RN 563):</strong> a tabela padrao respeita os dois limites legais da ANS: (i) a 10ª faixa (59+) nao excede 6x a 1ª faixa (5,80 &le; 6,00) e (ii) a variacao acumulada da 7ª a 10ª faixa (+127,45%) e menor que a da 1ª a 7ª (+155,00%).
           </p>
         </div>
-        <button type="button" class="btn-reset" id="btnReset">Restaurar Cenario Real</button>
       </div>
 
-      <div class="sim-global">
-        <div style="flex: 1; min-width: 240px;">
-          <div class="slider-top">
-            <span>Projecao de Inflacao Adicional Futura (todas as categorias)</span>
-            <span id="projInflacaoLabel">+0,0%</span>
-          </div>
-          <input type="range" id="sliderProjInflacao" min="0" max="30" step="0.5" value="0" />
+      <div class="method-grid">
+        <div class="card table-wrap">
+          <h3>4. Tabela das 10 Faixas Etarias Oficiais (ANS)</h3>
+          <table>
+            <thead>
+              <tr><th>Faixa ANS</th><th>Idade</th><th>Fator Relativo</th><th>Salto vs. Faixa Anterior</th></tr>
+            </thead>
+            <tbody id="metodAnsBody"></tbody>
+          </table>
         </div>
-        <div style="font-size: 0.85rem; color: var(--muted); max-width: 320px;">
-          Aplica um choque adicional uniforme sobre o valor corrigido pela inflacao para testar cenarios futuros.
+
+        <div class="card table-wrap">
+          <h3>5. Tabela de Ciclos Escolares por Idade</h3>
+          <table>
+            <thead>
+              <tr><th>Ciclo Escolar</th><th>Idade</th><th>Multiplicador Relativo</th><th>Comportamento</th></tr>
+            </thead>
+            <tbody id="metodCicloBody"></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="sim-grid" id="categorySliders"></div>
-    </section>
-
-    <section class="card table-wrap" aria-label="Detalhamento por Categoria e Subcategoria">
-      <h2 class="section-title">Detalhamento por Categoria e Subcategoria</h2>
-      <p class="section-desc">Prova real por linha: Base + Efeito Inflacao + Efeito Estilo de Vida = Gasto Atual.</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Categoria / Subcategoria</th>
-            <th>Indexador</th>
-            <th>Base ({{ relatorio.metadados.ano_base }})</th>
-            <th>Corrigido</th>
-            <th>Atual ({{ relatorio.metadados.ano_atual }})</th>
-            <th>Inflacao %</th>
-            <th>Efeito Inflacao</th>
-            <th>Estilo de Vida</th>
-          </tr>
-        </thead>
-        <tbody id="detailsTableBody"></tbody>
-      </table>
+      <div class="card">
+        <h3>6. Premissas da Projecao Futura e Limitacoes</h3>
+        <ul style="font-size:0.9rem;color:var(--slate);padding-left:20px;margin:8px 0 0;">
+          <li><strong>Boletim Focus como ponto de partida:</strong> para os anos cobertos pela pesquisa Focus (tipicamente os proximos 4 a 5 anos), o simulador usa as medianas mais recentes de IPCA, IGP-M, Cambio e Selic. Para anos posteriores dentro do horizonte de ate 15 anos, repete a taxa de longo prazo do ultimo ano publicado no Focus.</li>
+          <li><strong>Nominal vs. Real:</strong> o valor <em>Nominal</em> indica quantos reais voce precisara desembolsar no futuro; o valor <em>Real (a precos de hoje)</em> desconta o IPCA acumulado projetado para mostrar se o peso real do orcamento cresce (por causa de spreads e envelhecimento) ou cai (por exemplo, apos a conclusao da faculdade dos filhos).</li>
+          <li><strong>Limitacoes:</strong> projecoes nao sao garantias de inflacao futura; reajustes de planos coletivos por adesao ou empresariais variam por sinistralidade da carteira, e por isso todos os spreads, choques e idades sao editaveis livremente nas abas 1 e 3.</li>
+        </ul>
+      </div>
     </section>
 
     <footer>
-      Simulador de Inflacao Pessoal &bull; Calculo deterministico em Decimal (ROUND_HALF_UP) &bull; Arquivo autocontido sem dependencia de servidor local.
+      Simulador de Inflacao Pessoal v2.0 &bull; Calculo deterministico em Decimal + BCB SGS/Focus &bull; HTML autocontido sem dependencia de servidor local.
     </footer>
   </div>
 
   <script id="dados-relatorio" type="application/json">{{ dados_json_inline | safe }}</script>
   <script>
     const DADOS_ORIGINAIS = JSON.parse(document.getElementById("dados-relatorio").textContent);
-
-    const fmtBRL = (valor) => {
-      return new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(valor);
+    const SERIES_BCB = DADOS_ORIGINAIS.series_bcb || null;
+    const PERFIL_INICIAL = DADOS_ORIGINAIS.perfil_familiar || {
+      ano_referencia: DADOS_ORIGINAIS.metadados.ano_atual,
+      spread_saude_aa_pct: 4.5,
+      spread_educacao_aa_pct: 3.0,
+      aplicar_faixa_etaria_ans: true,
+      aplicar_ciclo_escolar: true,
+      membros: [],
+      faixas_ans: [
+        { faixa: "0-18", min: 0, max: 18, fator: 1.0 },
+        { faixa: "19-23", min: 19, max: 23, fator: 1.18 },
+        { faixa: "24-28", min: 24, max: 28, fator: 1.36 },
+        { faixa: "29-33", min: 29, max: 33, fator: 1.56 },
+        { faixa: "34-38", min: 34, max: 38, fator: 1.8 },
+        { faixa: "39-43", min: 39, max: 43, fator: 2.1 },
+        { faixa: "44-48", min: 44, max: 48, fator: 2.55 },
+        { faixa: "49-53", min: 49, max: 53, fator: 3.15 },
+        { faixa: "54-58", min: 54, max: 58, fator: 3.95 },
+        { faixa: "59+", min: 59, max: 200, fator: 5.8 },
+      ],
+      ciclos_escolares: [
+        { ciclo: "Creche", min: 0, max: 2, fator: 0.85 },
+        { ciclo: "Educacao Infantil", min: 3, max: 5, fator: 1.0 },
+        { ciclo: "Fundamental I", min: 6, max: 10, fator: 1.15 },
+        { ciclo: "Fundamental II", min: 11, max: 14, fator: 1.28 },
+        { ciclo: "Ensino Medio", min: 15, max: 17, fator: 1.45 },
+        { ciclo: "Graduacao", min: 18, max: 22, fator: 1.75 },
+        { ciclo: "Formado (Encerrado)", min: 23, max: 200, fator: 0.0 },
+      ],
     };
 
-    const fmtSignedBRL = (valor) => {
-      const sinal = valor > 0 ? "+" : "";
-      return sinal + fmtBRL(valor);
+    const ANO_ATUAL = DADOS_ORIGINAIS.metadados.ano_atual;
+    const ANO_BASE_ORIGINAL = DADOS_ORIGINAIS.metadados.ano_base;
+
+    const fmtBRL = (v) =>
+      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+    const fmtUSD = (v) =>
+      new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(v);
+    const fmtSignedBRL = (v) => (v > 0 ? "+" : "") + fmtBRL(v);
+    const fmtPct = (v) =>
+      (v > 0 ? "+" : "") +
+      new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) +
+      "%";
+
+    const CAT_COLORS = {
+      Moradia: "#2563eb",
+      Alimentacao: "#f59e0b",
+      Saude: "#dc2626",
+      Educacao: "#7c3aed",
+      Transporte: "#0ea5e9",
+      Lazer: "#10b981",
+      Servicos_Outros: "#64748b",
     };
 
-    const fmtPct = (valor) => {
-      const sinal = valor > 0 ? "+" : "";
-      return (
-        sinal +
-        new Intl.NumberFormat("pt-BR", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }).format(valor) +
-        "%"
-      );
-    };
-
+    // Estado reativo global (preservado ao trocar de aba)
     const state = {
+      anoBase: ANO_BASE_ORIGINAL,
+      anoReverso: Math.max(2015, ANO_ATUAL - 8),
       inflacaoExtraPct: 0,
+      spreadSaudePct: Number(PERFIL_INICIAL.spread_saude_aa_pct ?? 4.5),
+      spreadEducacaoPct: Number(PERFIL_INICIAL.spread_educacao_aa_pct ?? 3.0),
+      aplicarAns: Boolean(PERFIL_INICIAL.aplicar_faixa_etaria_ans ?? true),
+      aplicarCiclo: Boolean(PERFIL_INICIAL.aplicar_ciclo_escolar ?? true),
       ajustesCategoriaPct: {},
+      horizonteAnos: Math.max(1, Number(DADOS_ORIGINAIS.metadados.horizonte_projecao_anos || 10)),
+      choqueIpcaPp: 0,
+      choqueIgpmPp: 0,
+      choqueDolarPct: 0,
+      membros: JSON.parse(JSON.stringify(PERFIL_INICIAL.membros || [])),
     };
 
-    DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
-      state.ajustesCategoriaPct[cat.categoria] = 0;
+    DADOS_ORIGINAIS.detalhamento_categorias.forEach((c) => {
+      state.ajustesCategoriaPct[c.categoria] = 0;
     });
 
-    let comparisonChart = null;
-    let decompositionChart = null;
+    // ---------------- Helpers Economicos & Demograficos ----------------
+    function obterFaixaAns(idade) {
+      if (idade < 0) return { faixa: "Nao nascido", fator: 0 };
+      const lista = PERFIL_INICIAL.faixas_ans;
+      for (const f of lista) {
+        if (idade >= f.min && idade <= f.max) return f;
+      }
+      return lista[lista.length - 1];
+    }
 
-    function calcularCenarioSimulado() {
-      const multInflacaoExtra = 1 + state.inflacaoExtraPct / 100;
-      let totalBase = 0;
-      let totalCorrigido = 0;
-      let totalAtual = 0;
+    function obterCicloEscolar(idade) {
+      if (idade < 0) return { ciclo: "Nao nascido", fator: 0 };
+      const lista = PERFIL_INICIAL.ciclos_escolares;
+      for (const c of lista) {
+        if (idade >= c.min && idade <= c.max) return c;
+      }
+      return lista[lista.length - 1];
+    }
 
-      const categoriasSimuladas = DADOS_ORIGINAIS.detalhamento_categorias.map((cat) => {
+    function fatorEtariaAns(anoIni, anoFim) {
+      if (!state.aplicarAns || !state.membros.length || anoIni === anoFim) return 1;
+      const pesoNoAno = (ano) =>
+        state.membros.reduce((acc, m) => {
+          const peso = Number(m.peso_plano_saude || 0);
+          if (peso <= 0) return acc;
+          const idade = Number(m.idade_atual) + (ano - ANO_ATUAL);
+          if (idade < 0) return acc;
+          return acc + peso * obterFaixaAns(idade).fator;
+        }, 0);
+      const pIni = pesoNoAno(anoIni);
+      const pFim = pesoNoAno(anoFim);
+      return pIni > 0 ? pFim / pIni : 1;
+    }
+
+    function fatorCicloEscolar(anoIni, anoFim) {
+      if (!state.aplicarCiclo || anoIni === anoFim) return 1;
+      const estudantes = state.membros.filter((m) => m.em_idade_escolar);
+      if (!estudantes.length) return 1;
+      const pesoNoAno = (ano) =>
+        estudantes.reduce((acc, m) => {
+          const idade = Number(m.idade_atual) + (ano - ANO_ATUAL);
+          if (idade < 0) return acc;
+          return acc + obterCicloEscolar(idade).fator;
+        }, 0);
+      const pIni = pesoNoAno(anoIni);
+      const pFim = pesoNoAno(anoFim);
+      return pIni > 0 ? pFim / pIni : 1;
+    }
+
+    function eventosDemograficosNoAno(ano) {
+      const eventos = [];
+      state.membros.forEach((m) => {
+        const idadeAnt = Number(m.idade_atual) + (ano - 1 - ANO_ATUAL);
+        const idadeAtual = Number(m.idade_atual) + (ano - ANO_ATUAL);
+        if (state.aplicarAns && Number(m.peso_plano_saude) > 0 && idadeAnt >= 0) {
+          const fAnt = obterFaixaAns(idadeAnt);
+          const fNov = obterFaixaAns(idadeAtual);
+          if (fNov.faixa !== fAnt.faixa && fAnt.fator > 0) {
+            const pct = ((fNov.fator / fAnt.fator) - 1) * 100;
+            eventos.push({
+              ano,
+              tipo: "ANS_FAIXA_ETARIA",
+              descricao: `${m.nome} (${idadeAtual}a): faixa ANS ${fAnt.faixa} -> ${fNov.faixa} (+${pct.toFixed(1)}%)`,
+            });
+          }
+        }
+        if (state.aplicarCiclo && m.em_idade_escolar && idadeAnt >= 0) {
+          const cAnt = obterCicloEscolar(idadeAnt);
+          const cNov = obterCicloEscolar(idadeAtual);
+          if (cNov.ciclo !== cAnt.ciclo) {
+            const det =
+              cNov.fator === 0
+                ? "encerramento da mensalidade"
+                : cAnt.fator > 0
+                ? `${(((cNov.fator / cAnt.fator) - 1) * 100).toFixed(1)}% no ciclo`
+                : "inicio do ciclo";
+            eventos.push({
+              ano,
+              tipo: "CICLO_ESCOLAR",
+              descricao: `${m.nome} (${idadeAtual}a): ${cAnt.ciclo} -> ${cNov.ciclo} (${det})`,
+            });
+          }
+        }
+      });
+      return eventos;
+    }
+
+    function obterFatorAnualSerie(codigo, ano, choques = { ipca: 0, igpm: 0 }) {
+      if (!SERIES_BCB) return 1.045;
+      const series = SERIES_BCB.series_anuais || {};
+      const focusInd = (SERIES_BCB.focus && SERIES_BCB.focus.indicadores) || {};
+      const chave = String(ano);
+
+      if (series[codigo] && series[codigo][chave] && Number(series[codigo][chave].meses_disponiveis) >= 12) {
+        return Number(series[codigo][chave].fator_anual);
+      }
+
+      const serieFocus = focusInd[codigo] || focusInd.IPCA_GERAL || {};
+      const ajustePp = codigo === "IGPM" ? choques.igpm : choques.ipca;
+      if (serieFocus[chave]) {
+        return Math.max(0.5, 1 + (Number(serieFocus[chave].mediana) + ajustePp) / 100);
+      }
+      if (series[codigo] && series[codigo][chave]) {
+        return Number(series[codigo][chave].fator_anual);
+      }
+      const anosFocus = Object.keys(serieFocus).sort();
+      if (anosFocus.length) {
+        const taxaLp = Number(serieFocus[anosFocus[anosFocus.length - 1]].mediana);
+        return Math.max(0.5, 1 + (taxaLp + ajustePp) / 100);
+      }
+      return 1.045;
+    }
+
+    function obterDolarAno(ano, choqueDolarPct = 0) {
+      if (!SERIES_BCB) return 5.5;
+      const serie = (SERIES_BCB.series_anuais && SERIES_BCB.series_anuais.DOLAR_PTAX) || {};
+      const chave = String(ano);
+      if (serie[chave] && serie[chave].valor_medio) {
+        const base = Number(serie[chave].valor_medio);
+        return ano > ANO_ATUAL ? base * (1 + choqueDolarPct / 100) : base;
+      }
+      const focusCam = (SERIES_BCB.focus && SERIES_BCB.focus.indicadores && SERIES_BCB.focus.indicadores.DOLAR_PTAX) || {};
+      if (focusCam[chave]) {
+        return Number(focusCam[chave].mediana) * (1 + choqueDolarPct / 100);
+      }
+      const anosF = Object.keys(focusCam).sort();
+      if (anosF.length) {
+        return Number(focusCam[anosF[anosF.length - 1]].mediana) * (1 + choqueDolarPct / 100);
+      }
+      const anosS = Object.keys(serie).sort();
+      return anosS.length ? Number(serie[anosS[anosS.length - 1]].valor_medio) : 5.5;
+    }
+
+    function fatorAcumuladoSerie(codigo, anoIni, anoFim, choques = { ipca: 0, igpm: 0 }) {
+      if (anoIni === anoFim) return 1;
+      if (codigo === "DOLAR_PTAX") {
+        const dIni = obterDolarAno(anoIni);
+        const dFim = obterDolarAno(anoFim);
+        return dIni > 0 ? dFim / dIni : 1;
+      }
+      let f = 1;
+      for (let y = anoIni + 1; y <= anoFim; y++) {
+        f *= obterFatorAnualSerie(codigo, y, choques);
+      }
+      return f;
+    }
+
+    function resolverFatorSubcategoria(sub, anoIni, anoFim, choques = { ipca: 0, igpm: 0 }) {
+      if (anoIni === anoFim) return 1;
+      if (!SERIES_BCB) {
+        return Number(sub.fator_acumulado || 1);
+      }
+      const cod = sub.indexador_codigo;
+      const anos = anoFim - anoIni;
+      if (cod === "ANS_SAUDE") {
+        const fIpca = fatorAcumuladoSerie("IPCA_GERAL", anoIni, anoFim, choques);
+        const fSpread = Math.pow(1 + state.spreadSaudePct / 100, anos);
+        return fIpca * fSpread * fatorEtariaAns(anoIni, anoFim);
+      }
+      if (cod === "EDUCACAO") {
+        const fIpca = fatorAcumuladoSerie("IPCA_GERAL", anoIni, anoFim, choques);
+        const fSpread = Math.pow(1 + state.spreadEducacaoPct / 100, anos);
+        return fIpca * fSpread * fatorCicloEscolar(anoIni, anoFim);
+      }
+      if (SERIES_BCB.series_anuais && SERIES_BCB.series_anuais[cod]) {
+        return fatorAcumuladoSerie(cod, anoIni, anoFim, choques);
+      }
+      // Custom indexador (ex: CUSTOM_50): mantem taxa anual equivalente
+      const spanOrig = Math.max(1, ANO_ATUAL - ANO_BASE_ORIGINAL);
+      const anualOrig = Math.pow(Number(sub.fator_acumulado || 1), 1 / spanOrig);
+      return Math.pow(anualOrig, anos);
+    }
+
+    // ---------------- Calculo Aba 1: Comparador ----------------
+    function calcularCenarioComparador() {
+      const multExtra = 1 + state.inflacaoExtraPct / 100;
+      const usarDinamico = Boolean(SERIES_BCB);
+      let totalBase = 0, totalCorrigido = 0, totalAtual = 0;
+
+      const categorias = DADOS_ORIGINAIS.detalhamento_categorias.map((cat) => {
         const multAtual = 1 + (state.ajustesCategoriaPct[cat.categoria] || 0) / 100;
-
-        const subsSimuladas = cat.subcategorias.map((sub) => {
+        const subs = cat.subcategorias.map((sub) => {
           const base = Number(sub.valor_mensal_base);
-          const corrigido = Number(sub.valor_corrigido_inflacao) * multInflacaoExtra;
+          const fator = usarDinamico
+            ? resolverFatorSubcategoria(sub, state.anoBase, ANO_ATUAL)
+            : Number(sub.fator_acumulado);
+          const corrigido = (usarDinamico ? base * fator : Number(sub.valor_corrigido_inflacao)) * multExtra;
           const atual = Number(sub.valor_mensal_atual) * multAtual;
-          const efeitoInflacao = corrigido - base;
-          const efeitoEstiloVida = atual - corrigido;
-          const inflacaoPct = base > 0 ? ((corrigido / base) - 1) * 100 : 0;
-
+          const efInf = corrigido - base;
+          const efEst = atual - corrigido;
+          const infPct = base > 0 ? ((corrigido / base) - 1) * 100 : 0;
           return {
             ...sub,
+            fator_calculado: fator * multExtra,
             valor_mensal_base: base,
             valor_corrigido_inflacao: corrigido,
             valor_mensal_atual: atual,
-            efeito_inflacao_brl: efeitoInflacao,
-            efeito_estilo_vida_brl: efeitoEstiloVida,
-            inflacao_pessoal_acumulada_pct: inflacaoPct,
+            efeito_inflacao_brl: efInf,
+            efeito_estilo_vida_brl: efEst,
+            inflacao_pessoal_acumulada_pct: infPct,
           };
         });
 
-        const catBase = subsSimuladas.reduce((acc, s) => acc + s.valor_mensal_base, 0);
-        const catCorrigido = subsSimuladas.reduce((acc, s) => acc + s.valor_corrigido_inflacao, 0);
-        const catAtual = subsSimuladas.reduce((acc, s) => acc + s.valor_mensal_atual, 0);
-        const catInflacaoBrl = catCorrigido - catBase;
-        const catEstiloVidaBrl = catAtual - catCorrigido;
-        const catInflacaoPct = catBase > 0 ? ((catCorrigido / catBase) - 1) * 100 : 0;
-
-        totalBase += catBase;
-        totalCorrigido += catCorrigido;
-        totalAtual += catAtual;
+        const cBase = subs.reduce((a, s) => a + s.valor_mensal_base, 0);
+        const cCorr = subs.reduce((a, s) => a + s.valor_corrigido_inflacao, 0);
+        const cAtual = subs.reduce((a, s) => a + s.valor_mensal_atual, 0);
+        totalBase += cBase;
+        totalCorrigido += cCorr;
+        totalAtual += cAtual;
 
         return {
           categoria: cat.categoria,
-          total_base: catBase,
-          total_corrigido_inflacao: catCorrigido,
-          total_atual_real: catAtual,
-          efeito_inflacao_brl: catInflacaoBrl,
-          efeito_estilo_vida_brl: catEstiloVidaBrl,
-          inflacao_pessoal_acumulada_pct: catInflacaoPct,
-          subcategorias: subsSimuladas,
+          total_base: cBase,
+          total_corrigido_inflacao: cCorr,
+          total_atual_real: cAtual,
+          efeito_inflacao_brl: cCorr - cBase,
+          efeito_estilo_vida_brl: cAtual - cCorr,
+          inflacao_pessoal_acumulada_pct: cBase > 0 ? ((cCorr / cBase) - 1) * 100 : 0,
+          subcategorias: subs,
         };
       });
-
-      const efeitoInflacaoTotal = totalCorrigido - totalBase;
-      const efeitoEstiloVidaTotal = totalAtual - totalCorrigido;
-      const inflacaoPctTotal = totalBase > 0 ? ((totalCorrigido / totalBase) - 1) * 100 : 0;
-      const variacaoRealPctTotal = totalBase > 0 ? ((totalAtual / totalBase) - 1) * 100 : 0;
 
       return {
         resumo: {
           total_base: totalBase,
           total_corrigido_inflacao: totalCorrigido,
           total_atual_real: totalAtual,
-          efeito_inflacao_brl: efeitoInflacaoTotal,
-          efeito_estilo_vida_brl: efeitoEstiloVidaTotal,
-          inflacao_pessoal_acumulada_pct: inflacaoPctTotal,
-          variacao_total_real_pct: variacaoRealPctTotal,
+          efeito_inflacao_brl: totalCorrigido - totalBase,
+          efeito_estilo_vida_brl: totalAtual - totalCorrigido,
+          inflacao_pessoal_acumulada_pct: totalBase > 0 ? ((totalCorrigido / totalBase) - 1) * 100 : 0,
+          variacao_total_real_pct: totalBase > 0 ? ((totalAtual / totalBase) - 1) * 100 : 0,
         },
-        categorias: categoriasSimuladas,
+        categorias,
       };
     }
 
-    function renderSliders() {
+    // ---------------- Calculo Aba 2: Simulador Reverso ----------------
+    function calcularReversoParaAno(anoPassado, cenarioComp) {
+      let totalAtual = 0, totalPassado = 0;
+      const porCat = cenarioComp.categorias.map((cat) => {
+        let catAtual = 0, catPassado = 0;
+        const idxs = new Set();
+        cat.subcategorias.forEach((sub) => {
+          idxs.add(sub.indexador_codigo);
+          const f = resolverFatorSubcategoria(sub, anoPassado, ANO_ATUAL);
+          const vAtual = sub.valor_mensal_atual;
+          const vPass = f > 0 ? vAtual / f : vAtual;
+          catAtual += vAtual;
+          catPassado += vPass;
+        });
+        totalAtual += catAtual;
+        totalPassado += catPassado;
+        const fatorCat = catPassado > 0 ? catAtual / catPassado : 1;
+        return {
+          categoria: cat.categoria,
+          indexadores: Array.from(idxs).join(", "),
+          atual: catAtual,
+          passado: catPassado,
+          fator: fatorCat,
+          inflacao_pct: (fatorCat - 1) * 100,
+        };
+      });
+      const dolarAno = obterDolarAno(anoPassado);
+      const dolarAtual = obterDolarAno(ANO_ATUAL);
+      const fatorSelic = SERIES_BCB ? fatorAcumuladoSerie("SELIC", anoPassado, ANO_ATUAL) : 1;
+      const fatorPessoal = totalPassado > 0 ? totalAtual / totalPassado : 1;
+      return {
+        anoPassado,
+        totalAtual,
+        totalPassado,
+        dolarAno,
+        dolarAtual,
+        usdPassado: dolarAno > 0 ? totalPassado / dolarAno : 0,
+        usdAtual: dolarAtual > 0 ? totalAtual / dolarAtual : 0,
+        inflacaoPessoalPct: (fatorPessoal - 1) * 100,
+        selicPct: (fatorSelic - 1) * 100,
+        porCat,
+      };
+    }
+
+    // ---------------- Calculo Aba 3: Projecao Futura ----------------
+    function calcularProjecaoDinamica(cenarioComp) {
+      const choques = { ipca: state.choqueIpcaPp, igpm: state.choqueIgpmPp };
+      let correntes = [];
+      cenarioComp.categorias.forEach((cat) => {
+        cat.subcategorias.forEach((sub) => {
+          correntes.push({
+            categoria: cat.categoria,
+            subcategoria: sub.subcategoria,
+            indexador_codigo: sub.indexador_codigo,
+            fator_acumulado: sub.fator_acumulado,
+            valor: sub.valor_mensal_atual,
+          });
+        });
+      });
+
+      const totalInicial = correntes.reduce((a, s) => a + s.valor, 0);
+      let ipcaAcum = 1;
+      const serieAnos = [];
+
+      for (let passo = 1; passo <= state.horizonteAnos; passo++) {
+        const ano = ANO_ATUAL + passo;
+        const fIpcaAno = obterFatorAnualSerie("IPCA_GERAL", ano, choques);
+        ipcaAcum *= fIpcaAno;
+        const dolarProj = obterDolarAno(ano, state.choqueDolarPct);
+
+        const porCat = {};
+        DADOS_ORIGINAIS.detalhamento_categorias.forEach((c) => { porCat[c.categoria] = 0; });
+        let totalNom = 0;
+
+        correntes = correntes.map((item) => {
+          const fAno = resolverFatorSubcategoria(item, ano - 1, ano, choques);
+          const novoValor = item.valor * fAno;
+          porCat[item.categoria] = (porCat[item.categoria] || 0) + novoValor;
+          totalNom += novoValor;
+          return { ...item, valor: novoValor };
+        });
+
+        serieAnos.push({
+          ano,
+          ipcaAnualPct: (fIpcaAno - 1) * 100,
+          nominal: totalNom,
+          realHoje: ipcaAcum > 0 ? totalNom / ipcaAcum : totalNom,
+          soIpca: totalInicial * ipcaAcum,
+          dolarProj,
+          usd: dolarProj > 0 ? totalNom / dolarProj : 0,
+          porCat,
+          eventos: eventosDemograficosNoAno(ano),
+        });
+      }
+      return { totalInicial, serieAnos };
+    }
+
+    // ---------------- Charts Registry ----------------
+    const charts = {};
+
+    function upsertChart(id, config) {
+      if (typeof Chart === "undefined") return;
+      if (charts[id]) {
+        charts[id].destroy();
+      }
+      const ctx = document.getElementById(id).getContext("2d");
+      charts[id] = new Chart(ctx, config);
+    }
+
+    // ---------------- Renderizadores ----------------
+    function renderAbaComparador(cenario) {
+      const r = cenario.resumo;
+      document.getElementById("labelPeriodoComp").textContent = `${state.anoBase} -> ${ANO_ATUAL} (${ANO_ATUAL - state.anoBase} anos)`;
+      document.getElementById("lblKpiBase").textContent = `Gasto Base (${state.anoBase})`;
+      document.getElementById("lblKpiCorr").textContent = `Corrigido (${ANO_ATUAL})`;
+      document.getElementById("lblKpiAtual").textContent = `Gasto Atual Real (${ANO_ATUAL})`;
+      document.getElementById("thBaseAno").textContent = `Base (${state.anoBase})`;
+      document.getElementById("thAtualAno").textContent = `Atual (${ANO_ATUAL})`;
+
+      const dBase = obterDolarAno(state.anoBase);
+      const dAtual = obterDolarAno(ANO_ATUAL);
+
+      if (SERIES_BCB) {
+        const ipcaPct = (fatorAcumuladoSerie("IPCA_GERAL", state.anoBase, ANO_ATUAL) - 1) * 100;
+        const igpmPct = (fatorAcumuladoSerie("IGPM", state.anoBase, ANO_ATUAL) - 1) * 100;
+        const selicPct = (fatorAcumuladoSerie("SELIC", state.anoBase, ANO_ATUAL) - 1) * 100;
+        const dolarPct = dBase > 0 ? ((dAtual / dBase) - 1) * 100 : 0;
+        document.getElementById("benchIpca").textContent = fmtPct(ipcaPct);
+        document.getElementById("benchIgpm").textContent = fmtPct(igpmPct);
+        document.getElementById("benchSelic").textContent = fmtPct(selicPct);
+        document.getElementById("benchDolar").textContent = fmtPct(dolarPct);
+        document.getElementById("benchDolarSub").textContent = `R$ ${dBase.toFixed(2)} (${state.anoBase}) -> R$ ${dAtual.toFixed(2)} (${ANO_ATUAL})`;
+      }
+
+      document.getElementById("kpiBase").textContent = fmtBRL(r.total_base);
+      document.getElementById("kpiBaseUsd").textContent = SERIES_BCB
+        ? `~ ${fmtUSD(r.total_base / dBase)}/mes em ${state.anoBase}`
+        : "Padrao de vida original";
+      document.getElementById("kpiCorrigido").textContent = fmtBRL(r.total_corrigido_inflacao);
+      document.getElementById("kpiEfeitoInflacao").textContent = `Efeito inflacao: ${fmtSignedBRL(r.efeito_inflacao_brl)}`;
+      document.getElementById("kpiAtual").textContent = fmtBRL(r.total_atual_real);
+      document.getElementById("kpiVariacaoTotal").textContent = SERIES_BCB
+        ? `${fmtPct(r.variacao_total_real_pct)} | ~ ${fmtUSD(r.total_atual_real / dAtual)}/mes`
+        : `Variacao total: ${fmtPct(r.variacao_total_real_pct)}`;
+      document.getElementById("kpiInflacaoPct").textContent = fmtPct(r.inflacao_pessoal_acumulada_pct);
+
+      const elEst = document.getElementById("kpiEstiloVida");
+      const elTag = document.getElementById("kpiEstiloTag");
+      elEst.textContent = fmtSignedBRL(r.efeito_estilo_vida_brl);
+      if (r.efeito_estilo_vida_brl > 0.005) {
+        elEst.style.color = "var(--danger)";
+        elTag.innerHTML = '<span class="tag tag-danger">Acima da inflacao (Lifestyle Creep)</span>';
+      } else if (r.efeito_estilo_vida_brl < -0.005) {
+        elEst.style.color = "var(--success)";
+        elTag.innerHTML = '<span class="tag tag-success">Abaixo da inflacao (Ganho Real)</span>';
+      } else {
+        elEst.style.color = "var(--text)";
+        elTag.innerHTML = '<span class="tag tag-primary">Neutro frente a inflacao</span>';
+      }
+
+      cenario.categorias.forEach((cat) => {
+        const el = document.getElementById(`slider-val-${cat.categoria}`);
+        if (el) el.textContent = fmtBRL(cat.total_atual_real);
+      });
+
+      const labels = cenario.categorias.map((c) => c.categoria.replace("_", " / "));
+      upsertChart("comparisonChart", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: `Base (${state.anoBase})`, data: cenario.categorias.map((c) => +c.total_base.toFixed(2)), backgroundColor: "#94a3b8", borderRadius: 4 },
+            { label: "Corrigido pela Inflacao", data: cenario.categorias.map((c) => +c.total_corrigido_inflacao.toFixed(2)), backgroundColor: "#f59e0b", borderRadius: 4 },
+            { label: `Atual (${ANO_ATUAL})`, data: cenario.categorias.map((c) => +c.total_atual_real.toFixed(2)), backgroundColor: "#2563eb", borderRadius: 4 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: true, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      const estiloVals = cenario.categorias.map((c) => +c.efeito_estilo_vida_brl.toFixed(2));
+      upsertChart("decompositionChart", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Efeito Inflacao (R$)", data: cenario.categorias.map((c) => +c.efeito_inflacao_brl.toFixed(2)), backgroundColor: "#f59e0b", borderRadius: 4 },
+            { label: "Efeito Estilo de Vida (R$)", data: estiloVals, backgroundColor: estiloVals.map((v) => (v > 0 ? "#dc2626" : "#059669")), borderRadius: 4 },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { x: { ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      let html = "";
+      cenario.categorias.forEach((cat) => {
+        const clsCat = cat.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
+        html += `<tr class="cat-row">
+          <td>${cat.categoria.replace("_", " / ")}</td><td>--</td>
+          <td>${fmtBRL(cat.total_base)}</td><td>${fmtBRL(cat.total_corrigido_inflacao)}</td>
+          <td>${fmtBRL(cat.total_atual_real)}</td><td>${fmtPct(cat.inflacao_pessoal_acumulada_pct)}</td>
+          <td>${fmtSignedBRL(cat.efeito_inflacao_brl)}</td><td class="${clsCat}">${fmtSignedBRL(cat.efeito_estilo_vida_brl)}</td>
+        </tr>`;
+        cat.subcategorias.forEach((sub) => {
+          const clsSub = sub.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
+          html += `<tr class="sub-row">
+            <td>${sub.subcategoria}</td><td><span class="tag tag-primary">${sub.indexador_codigo}</span></td>
+            <td>${fmtBRL(sub.valor_mensal_base)}</td><td>${fmtBRL(sub.valor_corrigido_inflacao)}</td>
+            <td>${fmtBRL(sub.valor_mensal_atual)}</td><td>${fmtPct(sub.inflacao_pessoal_acumulada_pct)}</td>
+            <td>${fmtSignedBRL(sub.efeito_inflacao_brl)}</td><td class="${clsSub}">${fmtSignedBRL(sub.efeito_estilo_vida_brl)}</td>
+          </tr>`;
+        });
+      });
+      document.getElementById("detailsTableBody").innerHTML = html;
+    }
+
+    function renderAbaReverso(cenarioComp) {
+      const rev = calcularReversoParaAno(state.anoReverso, cenarioComp);
+      document.getElementById("lblRevAtual").textContent = `Gasto Atual (${ANO_ATUAL})`;
+      document.getElementById("lblRevPassado").textContent = `Equivalente em ${rev.anoPassado}`;
+      document.getElementById("lblRevUsd").textContent = `Equivalente em US$ (${rev.anoPassado})`;
+      document.getElementById("thRevPassado").textContent = `Equivalente (${rev.anoPassado})`;
+      document.getElementById("thRevAtual").textContent = `Atual (${ANO_ATUAL})`;
+
+      document.getElementById("kpiRevAtual").textContent = fmtBRL(rev.totalAtual);
+      document.getElementById("kpiRevAtualUsd").textContent = `~ ${fmtUSD(rev.usdAtual)}/mes (PTAX R$ ${rev.dolarAtual.toFixed(2)})`;
+      document.getElementById("kpiRevEquivalente").textContent = fmtBRL(rev.totalPassado);
+      document.getElementById("kpiRevEquivSub").textContent = `Para manter o mesmo padrao de ${ANO_ATUAL} em ${rev.anoPassado}`;
+      document.getElementById("kpiRevUsd").textContent = fmtUSD(rev.usdPassado);
+      document.getElementById("kpiRevDolarCotacao").textContent = `PTAX media ${rev.anoPassado}: R$ ${rev.dolarAno.toFixed(2)}`;
+      document.getElementById("kpiRevInflacao").textContent = fmtPct(rev.inflacaoPessoalPct);
+      document.getElementById("kpiRevSelic").textContent = `Selic no periodo (${rev.anoPassado}->${ANO_ATUAL}): ${fmtPct(rev.selicPct)}`;
+
+      // Curva historica
+      const anosCurva = [];
+      const anoIniCurva = SERIES_BCB ? Math.max(2005, ANO_ATUAL - 18) : ANO_BASE_ORIGINAL;
+      for (let y = anoIniCurva; y <= ANO_ATUAL; y++) {
+        anosCurva.push(y);
+      }
+      const valsCurva = anosCurva.map((y) =>
+        y === ANO_ATUAL ? rev.totalAtual : +calcularReversoParaAno(y, cenarioComp).totalPassado.toFixed(2)
+      );
+
+      upsertChart("reversoLineChart", {
+        type: "line",
+        data: {
+          labels: anosCurva.map(String),
+          datasets: [{
+            label: "Equivalente mensal (R$)",
+            data: valsCurva,
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.12)",
+            fill: true,
+            tension: 0.25,
+            pointRadius: anosCurva.map((y) => (y === state.anoReverso ? 7 : 3)),
+            pointBackgroundColor: anosCurva.map((y) => (y === state.anoReverso ? "#dc2626" : "#2563eb")),
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: true, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      upsertChart("reversoBarChart", {
+        type: "bar",
+        data: {
+          labels: rev.porCat.map((c) => c.categoria.replace("_", " / ")),
+          datasets: [
+            { label: `Equivalente (${rev.anoPassado})`, data: rev.porCat.map((c) => +c.passado.toFixed(2)), backgroundColor: "#7c3aed", borderRadius: 4 },
+            { label: `Atual (${ANO_ATUAL})`, data: rev.porCat.map((c) => +c.atual.toFixed(2)), backgroundColor: "#2563eb", borderRadius: 4 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: true, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      document.getElementById("reversoTableBody").innerHTML = rev.porCat
+        .map(
+          (c) => `<tr>
+            <td><strong>${c.categoria.replace("_", " / ")}</strong></td>
+            <td><span class="tag tag-primary">${c.indexadores}</span></td>
+            <td><strong>${fmtBRL(c.passado)}</strong></td>
+            <td>${fmtBRL(c.atual)}</td>
+            <td>${c.fator.toFixed(4)}x</td>
+            <td class="num-pos">${fmtPct(c.inflacao_pct)}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderAbaProjecao(cenarioComp) {
+      const { totalInicial, serieAnos } = calcularProjecaoDinamica(cenarioComp);
+      const ultimo = serieAnos[serieAnos.length - 1];
+      const todosEventos = serieAnos.flatMap((a) => a.eventos);
+
+      document.getElementById("lblHorizonte").textContent = `${state.horizonteAnos} anos (${ANO_ATUAL + 1}-${ANO_ATUAL + state.horizonteAnos})`;
+      document.getElementById("lblProjFinal").textContent = `Gasto Nominal em ${ultimo.ano}`;
+      document.getElementById("kpiProjNominal").textContent = fmtBRL(ultimo.nominal);
+      const varNom = totalInicial > 0 ? ((ultimo.nominal / totalInicial) - 1) * 100 : 0;
+      document.getElementById("kpiProjCrescimento").textContent = `${fmtPct(varNom)} vs. ${ANO_ATUAL}`;
+      document.getElementById("kpiProjReal").textContent = fmtBRL(ultimo.realHoje);
+      const varReal = totalInicial > 0 ? ((ultimo.realHoje / totalInicial) - 1) * 100 : 0;
+      document.getElementById("kpiProjRealSub").textContent = `Variacao real (acima do IPCA): ${fmtPct(varReal)}`;
+      document.getElementById("kpiProjUsd").textContent = fmtUSD(ultimo.usd);
+      document.getElementById("kpiProjDolarSub").textContent = `Dolar proj. ${ultimo.ano}: R$ ${ultimo.dolarProj.toFixed(2)}`;
+      document.getElementById("kpiProjEventos").textContent = `${todosEventos.length} eventos`;
+
+      const labels = [String(ANO_ATUAL), ...serieAnos.map((a) => String(a.ano))];
+      upsertChart("projecaoLineChart", {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Cesta Pessoal Nominal (R$)",
+              data: [totalInicial, ...serieAnos.map((a) => +a.nominal.toFixed(2))],
+              borderColor: "#dc2626",
+              backgroundColor: "rgba(220, 38, 38, 0.08)",
+              fill: true,
+              tension: 0.2,
+              borderWidth: 3,
+            },
+            {
+              label: "Se corrigisse apenas pelo IPCA (R$)",
+              data: [totalInicial, ...serieAnos.map((a) => +a.soIpca.toFixed(2))],
+              borderColor: "#f59e0b",
+              borderDash: [6, 4],
+              tension: 0.2,
+              borderWidth: 2,
+            },
+            {
+              label: `Valor Real a Precos de ${ANO_ATUAL} (R$)`,
+              data: [totalInicial, ...serieAnos.map((a) => +a.realHoje.toFixed(2))],
+              borderColor: "#2563eb",
+              tension: 0.2,
+              borderWidth: 2.5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: false, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      const catsLista = DADOS_ORIGINAIS.detalhamento_categorias.map((c) => c.categoria);
+      upsertChart("projecaoStackChart", {
+        type: "bar",
+        data: {
+          labels: serieAnos.map((a) => String(a.ano)),
+          datasets: catsLista.map((cat) => ({
+            label: cat.replace("_", " / "),
+            data: serieAnos.map((a) => +(a.porCat[cat] || 0).toFixed(2)),
+            backgroundColor: CAT_COLORS[cat] || "#64748b",
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, ticks: { callback: (v) => fmtBRL(v) } },
+          },
+        },
+      });
+
+      const elEv = document.getElementById("eventosTimeline");
+      if (!todosEventos.length) {
+        elEv.innerHTML = '<div class="event-item">Nenhum evento de mudanca de faixa ANS ou ciclo escolar neste horizonte.</div>';
+      } else {
+        elEv.innerHTML = todosEventos
+          .map(
+            (e) => `<div class="event-item ${e.tipo === "ANS_FAIXA_ETARIA" ? "ans" : "educ"}">
+              <strong>${e.ano}</strong> &bull; ${e.descricao}
+            </div>`
+          )
+          .join("");
+      }
+
+      document.getElementById("projecaoTableBody").innerHTML = serieAnos
+        .map(
+          (a) => `<tr>
+            <td><strong>${a.ano}</strong></td>
+            <td>${fmtPct(a.ipcaAnualPct)}</td>
+            <td><strong>${fmtBRL(a.nominal)}</strong></td>
+            <td>${fmtBRL(a.realHoje)}</td>
+            <td>${fmtUSD(a.usd)}</td>
+            <td>${fmtBRL(a.porCat.Saude || 0)}</td>
+            <td>${fmtBRL(a.porCat.Educacao || 0)}</td>
+            <td style="text-align:left;white-space:normal;">${a.eventos.length ? a.eventos.map((e) => e.descricao).join(" | ") : "--"}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderEditorFamilia() {
+      document.getElementById("lblAnoRefFamilia").textContent = String(ANO_ATUAL);
+      const wrap = document.getElementById("familyEditor");
+      wrap.innerHTML = state.membros
+        .map(
+          (m, idx) => `<div class="member-card">
+            <div class="member-head">
+              <span>${m.nome} <span class="tag tag-primary">${m.papel}</span></span>
+              ${state.membros.length > 1 ? `<button type="button" class="btn" style="padding:2px 8px;font-size:0.75rem;" data-remove-membro="${idx}">x</button>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:0.84rem;">
+              <label>Idade:</label>
+              <input type="number" min="0" max="100" value="${m.idade_atual}" data-idade-membro="${idx}" style="width:72px;" />
+              <span class="tag tag-amber">ANS ${obterFaixaAns(Number(m.idade_atual)).faixa}</span>
+            </div>
+            <label style="font-size:0.8rem;display:flex;gap:6px;align-items:center;">
+              <input type="checkbox" data-escolar-membro="${idx}" ${m.em_idade_escolar ? "checked" : ""} />
+              Em idade escolar (${m.em_idade_escolar ? obterCicloEscolar(Number(m.idade_atual)).ciclo : "Nao"})
+            </label>
+          </div>`
+        )
+        .join("");
+
+      wrap.querySelectorAll("[data-idade-membro]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.idadeMembro);
+          state.membros[idx].idade_atual = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+          renderEditorFamilia();
+          atualizarTudo();
+        });
+      });
+      wrap.querySelectorAll("[data-escolar-membro]").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const idx = Number(e.target.dataset.escolarMembro);
+          state.membros[idx].em_idade_escolar = Boolean(e.target.checked);
+          renderEditorFamilia();
+          atualizarTudo();
+        });
+      });
+      wrap.querySelectorAll("[data-remove-membro]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.target.dataset.removeMembro);
+          state.membros.splice(idx, 1);
+          renderEditorFamilia();
+          atualizarTudo();
+        });
+      });
+    }
+
+    function renderMetodologia() {
+      document.getElementById("metodSyncDate").textContent =
+        (SERIES_BCB && SERIES_BCB.ultima_atualizacao_iso) || DADOS_ORIGINAIS.metadados.data_geracao_iso;
+
+      let prev = null;
+      document.getElementById("metodAnsBody").innerHTML = PERFIL_INICIAL.faixas_ans
+        .map((f) => {
+          const salto = prev ? fmtPct(((f.fator / prev) - 1) * 100) : "Base (1,00x)";
+          prev = f.fator;
+          return `<tr>
+            <td><strong>${f.faixa} anos</strong></td>
+            <td>${f.max >= 200 ? "59+" : `${f.min} a ${f.max}`}</td>
+            <td>${f.fator.toFixed(2)}x</td>
+            <td>${salto}</td>
+          </tr>`;
+        })
+        .join("");
+
+      document.getElementById("metodCicloBody").innerHTML = PERFIL_INICIAL.ciclos_escolares
+        .map(
+          (c) => `<tr>
+            <td><strong>${c.ciclo}</strong></td>
+            <td>${c.max >= 200 ? "23+" : `${c.min} a ${c.max} anos`}</td>
+            <td>${c.fator.toFixed(2)}x</td>
+            <td>${c.fator === 0 ? "Encerra mensalidade automaticamente" : "Compõe com IPCA + spread escolar"}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function inicializarControles() {
+      // Navegacao entre abas (na mesma pagina, preservando estado)
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+          atualizarTudo();
+        });
+      });
+
+      // Seletores de ano-base e ano reverso
+      const anosDisp = SERIES_BCB
+        ? Object.keys(SERIES_BCB.series_anuais.IPCA_GERAL)
+            .map(Number)
+            .filter((y) => y < ANO_ATUAL)
+            .sort((a, b) => a - b)
+        : [ANO_BASE_ORIGINAL];
+
+      const selBase = document.getElementById("selectAnoBase");
+      const selRev = document.getElementById("selectAnoReverso");
+      const sliderRev = document.getElementById("sliderAnoReverso");
+
+      selBase.innerHTML = anosDisp.map((y) => `<option value="${y}">${y}</option>`).join("");
+      selBase.value = String(state.anoBase);
+      selBase.addEventListener("change", (e) => {
+        state.anoBase = Number(e.target.value);
+        atualizarTudo();
+      });
+
+      selRev.innerHTML = anosDisp.map((y) => `<option value="${y}">${y}</option>`).join("");
+      state.anoReverso = anosDisp.includes(state.anoReverso) ? state.anoReverso : anosDisp[0];
+      selRev.value = String(state.anoReverso);
+      sliderRev.min = String(anosDisp[0]);
+      sliderRev.max = String(anosDisp[anosDisp.length - 1]);
+      sliderRev.value = String(state.anoReverso);
+
+      selRev.addEventListener("change", (e) => {
+        state.anoReverso = Number(e.target.value);
+        sliderRev.value = String(state.anoReverso);
+        atualizarTudo();
+      });
+      sliderRev.addEventListener("input", (e) => {
+        state.anoReverso = Number(e.target.value);
+        selRev.value = String(state.anoReverso);
+        atualizarTudo();
+      });
+
+      // Spreads editaveis e checkboxes demograficos
+      const sSaude = document.getElementById("sliderSpreadSaude");
+      const sEduc = document.getElementById("sliderSpreadEducacao");
+      const chkAns = document.getElementById("chkAnsFaixas");
+      const chkCiclo = document.getElementById("chkCicloEscolar");
+      sSaude.value = String(state.spreadSaudePct);
+      sEduc.value = String(state.spreadEducacaoPct);
+      chkAns.checked = state.aplicarAns;
+      chkCiclo.checked = state.aplicarCiclo;
+      document.getElementById("lblSpreadSaude").textContent = `+${state.spreadSaudePct.toFixed(1).replace(".", ",")}%`;
+      document.getElementById("lblSpreadEducacao").textContent = `+${state.spreadEducacaoPct.toFixed(1).replace(".", ",")}%`;
+
+      sSaude.addEventListener("input", (e) => {
+        state.spreadSaudePct = Number(e.target.value);
+        document.getElementById("lblSpreadSaude").textContent = `+${state.spreadSaudePct.toFixed(1).replace(".", ",")}%`;
+        atualizarTudo();
+      });
+      sEduc.addEventListener("input", (e) => {
+        state.spreadEducacaoPct = Number(e.target.value);
+        document.getElementById("lblSpreadEducacao").textContent = `+${state.spreadEducacaoPct.toFixed(1).replace(".", ",")}%`;
+        atualizarTudo();
+      });
+      chkAns.addEventListener("change", (e) => {
+        state.aplicarAns = Boolean(e.target.checked);
+        atualizarTudo();
+      });
+      chkCiclo.addEventListener("change", (e) => {
+        state.aplicarCiclo = Boolean(e.target.checked);
+        atualizarTudo();
+      });
+
+      // Sliders por categoria
       const container = document.getElementById("categorySliders");
       container.innerHTML = "";
-
       DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
         const card = document.createElement("div");
         card.className = "slider-card";
-
-        const labelId = `slider-label-${cat.categoria}`;
-        const valueId = `slider-val-${cat.categoria}`;
-        const inputId = `slider-input-${cat.categoria}`;
-
         card.innerHTML = `
           <div class="slider-top">
             <span>${cat.categoria.replace("_", " / ")}</span>
-            <span id="${labelId}">0%</span>
+            <span id="slider-label-${cat.categoria}">0%</span>
           </div>
-          <input type="range" id="${inputId}" min="-40" max="40" step="1" value="0" />
+          <input type="range" id="slider-input-${cat.categoria}" min="-40" max="40" step="1" value="0" />
           <div class="slider-values">
             <span>Original: ${fmtBRL(cat.total_atual_real)}</span>
-            <strong id="${valueId}">${fmtBRL(cat.total_atual_real)}</strong>
-          </div>
-        `;
-
+            <strong id="slider-val-${cat.categoria}">${fmtBRL(cat.total_atual_real)}</strong>
+          </div>`;
         container.appendChild(card);
-
-        const input = document.getElementById(inputId);
-        input.addEventListener("input", (event) => {
-          const pct = Number(event.target.value);
+        document.getElementById(`slider-input-${cat.categoria}`).addEventListener("input", (e) => {
+          const pct = Number(e.target.value);
           state.ajustesCategoriaPct[cat.categoria] = pct;
-          document.getElementById(labelId).textContent = `${pct > 0 ? "+" : ""}${pct}%`;
-          atualizarDashboard();
+          document.getElementById(`slider-label-${cat.categoria}`).textContent = `${pct > 0 ? "+" : ""}${pct}%`;
+          atualizarTudo();
         });
       });
 
       const sliderProj = document.getElementById("sliderProjInflacao");
-      sliderProj.addEventListener("input", (event) => {
-        const pct = Number(event.target.value);
-        state.inflacaoExtraPct = pct;
-        document.getElementById("projInflacaoLabel").textContent =
-          `+${pct.toFixed(1).replace(".", ",")}%`;
-        atualizarDashboard();
+      sliderProj.addEventListener("input", (e) => {
+        state.inflacaoExtraPct = Number(e.target.value);
+        document.getElementById("projInflacaoLabel").textContent = `+${state.inflacaoExtraPct.toFixed(1).replace(".", ",")}%`;
+        atualizarTudo();
       });
 
       document.getElementById("btnReset").addEventListener("click", () => {
+        state.anoBase = ANO_BASE_ORIGINAL;
         state.inflacaoExtraPct = 0;
+        state.spreadSaudePct = Number(PERFIL_INICIAL.spread_saude_aa_pct ?? 4.5);
+        state.spreadEducacaoPct = Number(PERFIL_INICIAL.spread_educacao_aa_pct ?? 3.0);
+        state.aplicarAns = Boolean(PERFIL_INICIAL.aplicar_faixa_etaria_ans ?? true);
+        state.aplicarCiclo = Boolean(PERFIL_INICIAL.aplicar_ciclo_escolar ?? true);
+        selBase.value = String(state.anoBase);
         sliderProj.value = "0";
+        sSaude.value = String(state.spreadSaudePct);
+        sEduc.value = String(state.spreadEducacaoPct);
+        chkAns.checked = state.aplicarAns;
+        chkCiclo.checked = state.aplicarCiclo;
         document.getElementById("projInflacaoLabel").textContent = "+0,0%";
-
+        document.getElementById("lblSpreadSaude").textContent = `+${state.spreadSaudePct.toFixed(1).replace(".", ",")}%`;
+        document.getElementById("lblSpreadEducacao").textContent = `+${state.spreadEducacaoPct.toFixed(1).replace(".", ",")}%`;
         DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
           state.ajustesCategoriaPct[cat.categoria] = 0;
-          const inp = document.getElementById(`slider-input-${cat.categoria}`);
-          const lbl = document.getElementById(`slider-label-${cat.categoria}`);
-          if (inp) inp.value = "0";
-          if (lbl) lbl.textContent = "0%";
+          document.getElementById(`slider-input-${cat.categoria}`).value = "0";
+          document.getElementById(`slider-label-${cat.categoria}`).textContent = "0%";
         });
-        atualizarDashboard();
+        atualizarTudo();
       });
-    }
 
-    function renderCharts(cenario) {
-      if (typeof Chart === "undefined") {
-        return;
+      // Controles Aba 3 (Projecao)
+      const sHoriz = document.getElementById("sliderHorizonte");
+      const sChIpca = document.getElementById("sliderChoqueIpca");
+      const sChIgpm = document.getElementById("sliderChoqueIgpm");
+      const sChDol = document.getElementById("sliderChoqueDolar");
+      sHoriz.value = String(state.horizonteAnos);
+
+      if (SERIES_BCB && SERIES_BCB.focus && SERIES_BCB.focus.indicadores) {
+        const ind = SERIES_BCB.focus.indicadores;
+        const proxAno = String(ANO_ATUAL + 1);
+        document.getElementById("focusIpcaInfo").textContent = ind.IPCA_GERAL?.[proxAno] ? `${Number(ind.IPCA_GERAL[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusIgpmInfo").textContent = ind.IGPM?.[proxAno] ? `${Number(ind.IGPM[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusDolarInfo").textContent = ind.DOLAR_PTAX?.[proxAno] ? `R$ ${Number(ind.DOLAR_PTAX[proxAno].mediana).toFixed(2)}` : "--";
       }
 
-      const labels = cenario.categorias.map((c) => c.categoria.replace("_", " / "));
-      const baseData = cenario.categorias.map((c) => Number(c.total_base.toFixed(2)));
-      const corrigidoData = cenario.categorias.map((c) => Number(c.total_corrigido_inflacao.toFixed(2)));
-      const atualData = cenario.categorias.map((c) => Number(c.total_atual_real.toFixed(2)));
-      const inflacaoData = cenario.categorias.map((c) => Number(c.efeito_inflacao_brl.toFixed(2)));
-      const estiloData = cenario.categorias.map((c) => Number(c.efeito_estilo_vida_brl.toFixed(2)));
+      sHoriz.addEventListener("input", (e) => {
+        state.horizonteAnos = Number(e.target.value);
+        atualizarTudo();
+      });
+      sChIpca.addEventListener("input", (e) => {
+        state.choqueIpcaPp = Number(e.target.value);
+        document.getElementById("lblChoqueIpca").textContent = `${state.choqueIpcaPp > 0 ? "+" : ""}${state.choqueIpcaPp.toFixed(2).replace(".", ",")} p.p.`;
+        atualizarTudo();
+      });
+      sChIgpm.addEventListener("input", (e) => {
+        state.choqueIgpmPp = Number(e.target.value);
+        document.getElementById("lblChoqueIgpm").textContent = `${state.choqueIgpmPp > 0 ? "+" : ""}${state.choqueIgpmPp.toFixed(2).replace(".", ",")} p.p.`;
+        atualizarTudo();
+      });
+      sChDol.addEventListener("input", (e) => {
+        state.choqueDolarPct = Number(e.target.value);
+        document.getElementById("lblChoqueDolar").textContent = `${state.choqueDolarPct > 0 ? "+" : ""}${state.choqueDolarPct}%`;
+        atualizarTudo();
+      });
 
-      if (!comparisonChart) {
-        const ctx1 = document.getElementById("comparisonChart").getContext("2d");
-        comparisonChart = new Chart(ctx1, {
-          type: "bar",
-          data: {
-            labels,
-            datasets: [
-              { label: `Base (${DADOS_ORIGINAIS.metadados.ano_base})`, data: baseData, backgroundColor: "#94a3b8", borderRadius: 4 },
-              { label: "Corrigido pela Inflacao", data: corrigidoData, backgroundColor: "#f59e0b", borderRadius: 4 },
-              { label: `Atual (${DADOS_ORIGINAIS.metadados.ano_atual})`, data: atualData, backgroundColor: "#2563eb", borderRadius: 4 },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: "top" },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtBRL(ctx.parsed.y)}`,
-                },
-              },
-            },
-            scales: {
-              y: {
-                beginAtZero: true,
-                ticks: { callback: (v) => fmtBRL(v) },
-              },
-            },
-          },
-        });
-      } else {
-        comparisonChart.data.datasets[0].data = baseData;
-        comparisonChart.data.datasets[1].data = corrigidoData;
-        comparisonChart.data.datasets[2].data = atualData;
-        comparisonChart.update("none");
-      }
-
-      const estiloColors = estiloData.map((v) => (v > 0 ? "#dc2626" : "#059669"));
-
-      if (!decompositionChart) {
-        const ctx2 = document.getElementById("decompositionChart").getContext("2d");
-        decompositionChart = new Chart(ctx2, {
-          type: "bar",
-          data: {
-            labels,
-            datasets: [
-              { label: "Efeito Inflacao (R$)", data: inflacaoData, backgroundColor: "#f59e0b", borderRadius: 4 },
-              { label: "Efeito Estilo de Vida (R$)", data: estiloData, backgroundColor: estiloColors, borderRadius: 4 },
-            ],
-          },
-          options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: "top" },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtSignedBRL(ctx.parsed.x)}`,
-                },
-              },
-            },
-            scales: {
-              x: {
-                ticks: { callback: (v) => fmtBRL(v) },
-              },
-            },
-          },
-        });
-      } else {
-        decompositionChart.data.datasets[0].data = inflacaoData;
-        decompositionChart.data.datasets[1].data = estiloData;
-        decompositionChart.data.datasets[1].backgroundColor = estiloColors;
-        decompositionChart.update("none");
-      }
-    }
-
-    function renderTable(cenario) {
-      const tbody = document.getElementById("detailsTableBody");
-      let html = "";
-
-      cenario.categorias.forEach((cat) => {
-        const clsEstiloCat = cat.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
-        html += `
-          <tr class="cat-row">
-            <td>${cat.categoria.replace("_", " / ")}</td>
-            <td>--</td>
-            <td>${fmtBRL(cat.total_base)}</td>
-            <td>${fmtBRL(cat.total_corrigido_inflacao)}</td>
-            <td>${fmtBRL(cat.total_atual_real)}</td>
-            <td>${fmtPct(cat.inflacao_pessoal_acumulada_pct)}</td>
-            <td>${fmtSignedBRL(cat.efeito_inflacao_brl)}</td>
-            <td class="${clsEstiloCat}">${fmtSignedBRL(cat.efeito_estilo_vida_brl)}</td>
-          </tr>
-        `;
-
-        cat.subcategorias.forEach((sub) => {
-          const clsEstiloSub = sub.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
-          html += `
-            <tr class="sub-row">
-              <td>${sub.subcategoria}</td>
-              <td><span class="tag tag-primary">${sub.indexador_codigo}</span></td>
-              <td>${fmtBRL(sub.valor_mensal_base)}</td>
-              <td>${fmtBRL(sub.valor_corrigido_inflacao)}</td>
-              <td>${fmtBRL(sub.valor_mensal_atual)}</td>
-              <td>${fmtPct(sub.inflacao_pessoal_acumulada_pct)}</td>
-              <td>${fmtSignedBRL(sub.efeito_inflacao_brl)}</td>
-              <td class="${clsEstiloSub}">${fmtSignedBRL(sub.efeito_estilo_vida_brl)}</td>
-            </tr>
-          `;
+      document.querySelectorAll(".btn-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".btn-preset").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = btn.dataset.preset;
+          if (p === "conservador") {
+            state.choqueIpcaPp = -0.75;
+            state.choqueIgpmPp = -1.0;
+            state.choqueDolarPct = -6;
+          } else if (p === "estresse") {
+            state.choqueIpcaPp = 2.5;
+            state.choqueIgpmPp = 3.5;
+            state.choqueDolarPct = 16;
+          } else {
+            state.choqueIpcaPp = 0;
+            state.choqueIgpmPp = 0;
+            state.choqueDolarPct = 0;
+          }
+          sChIpca.value = String(state.choqueIpcaPp);
+          sChIgpm.value = String(state.choqueIgpmPp);
+          sChDol.value = String(state.choqueDolarPct);
+          document.getElementById("lblChoqueIpca").textContent = `${state.choqueIpcaPp > 0 ? "+" : ""}${state.choqueIpcaPp.toFixed(2).replace(".", ",")} p.p.`;
+          document.getElementById("lblChoqueIgpm").textContent = `${state.choqueIgpmPp > 0 ? "+" : ""}${state.choqueIgpmPp.toFixed(2).replace(".", ",")} p.p.`;
+          document.getElementById("lblChoqueDolar").textContent = `${state.choqueDolarPct > 0 ? "+" : ""}${state.choqueDolarPct}%`;
+          atualizarTudo();
         });
       });
 
-      tbody.innerHTML = html;
-    }
-
-    function atualizarDashboard() {
-      const cenario = calcularCenarioSimulado();
-      const r = cenario.resumo;
-
-      document.getElementById("kpiBase").textContent = fmtBRL(r.total_base);
-      document.getElementById("kpiCorrigido").textContent = fmtBRL(r.total_corrigido_inflacao);
-      document.getElementById("kpiEfeitoInflacao").textContent =
-        `Efeito inflacao: ${fmtSignedBRL(r.efeito_inflacao_brl)}`;
-      document.getElementById("kpiAtual").textContent = fmtBRL(r.total_atual_real);
-      document.getElementById("kpiVariacaoTotal").textContent =
-        `Variacao total real: ${fmtPct(r.variacao_total_real_pct)}`;
-      document.getElementById("kpiInflacaoPct").textContent = fmtPct(r.inflacao_pessoal_acumulada_pct);
-
-      const elEstilo = document.getElementById("kpiEstiloVida");
-      const elEstiloTag = document.getElementById("kpiEstiloTag");
-      elEstilo.textContent = fmtSignedBRL(r.efeito_estilo_vida_brl);
-
-      if (r.efeito_estilo_vida_brl > 0.005) {
-        elEstilo.style.color = "var(--danger)";
-        elEstiloTag.innerHTML = '<span class="tag tag-danger">Acima da inflacao (Lifestyle Creep)</span>';
-      } else if (r.efeito_estilo_vida_brl < -0.005) {
-        elEstilo.style.color = "var(--success)";
-        elEstiloTag.innerHTML = '<span class="tag tag-success">Abaixo da inflacao (Ganho Real)</span>';
-      } else {
-        elEstilo.style.color = "var(--text)";
-        elEstiloTag.innerHTML = '<span class="tag tag-primary">Neutro frente a inflacao</span>';
-      }
-
-      const simulado =
-        state.inflacaoExtraPct !== 0 ||
-        Object.values(state.ajustesCategoriaPct).some((v) => v !== 0);
-      document.getElementById("scenarioBadge").textContent = simulado
-        ? `Cenario Simulado | Inflacao extra +${state.inflacaoExtraPct.toFixed(1)}%`
-        : `Cenario Real | Gerado em ${DADOS_ORIGINAIS.metadados.data_geracao_iso}`;
-
-      cenario.categorias.forEach((cat) => {
-        const valEl = document.getElementById(`slider-val-${cat.categoria}`);
-        if (valEl) valEl.textContent = fmtBRL(cat.total_atual_real);
+      document.getElementById("btnAddMembro").addEventListener("click", () => {
+        state.membros.push({
+          nome: `Dependente ${state.membros.length + 1}`,
+          papel: "filho",
+          idade_atual: 5,
+          peso_plano_saude: 0.5,
+          em_idade_escolar: true,
+        });
+        renderEditorFamilia();
+        atualizarTudo();
       });
-
-      renderCharts(cenario);
-      renderTable(cenario);
     }
 
-    renderSliders();
-    atualizarDashboard();
+    function atualizarTudo() {
+      const cenario = calcularCenarioComparador();
+      renderAbaComparador(cenario);
+      renderAbaReverso(cenario);
+      renderAbaProjecao(cenario);
+    }
+
+    inicializarControles();
+    renderEditorFamilia();
+    renderMetodologia();
+    atualizarTudo();
   </script>
 </body>
 </html>

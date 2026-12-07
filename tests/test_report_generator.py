@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from src.calculator import calcular_inflacao_pessoal
-from src.loader import carregar_dados
+from src.loader import carregar_cache_bcb_opcional, carregar_dados, carregar_perfil_opcional
 from src.report_generator import gerar_dashboard_html, gerar_json, gerar_relatorios
 from src.schemas import MetadadosRelatorio, RelatorioInflacao, ResumoGeral
 
@@ -24,6 +24,8 @@ def test_gerar_json_estrutura_e_precisao_matematica(tmp_path: Path) -> None:
         "ano_base": 2020,
         "ano_atual": 2026,
         "data_geracao_iso": "2026-06-01T12:00:00+00:00",
+        "fonte_series": "CSV_MANUAL",
+        "horizonte_projecao_anos": 0,
     }
 
     resumo = conteudo["resumo_geral"]
@@ -87,3 +89,38 @@ def test_gerar_json_bloqueia_relatorio_inconsistente(tmp_path: Path) -> None:
     with pytest.raises(AssertionError):
         gerar_json(invalido, tmp_path / "resultado.json")
     assert not (tmp_path / "resultado.json").exists()
+
+
+def test_gerar_dashboard_fase2_quatro_abas_bcb_e_metodologia(tmp_path: Path) -> None:
+    dados = carregar_dados(permitir_resolucao_bcb=True)
+    cache_bcb = carregar_cache_bcb_opcional()
+    perfil = carregar_perfil_opcional()
+    assert cache_bcb is not None
+
+    relatorio = calcular_inflacao_pessoal(
+        dados,
+        cache_bcb=cache_bcb,
+        perfil=perfil,
+        horizonte_projecao_anos=10,
+    )
+    caminho_json, caminho_html = gerar_relatorios(relatorio, diretorio_saida=tmp_path)
+
+    conteudo_json = json.loads(caminho_json.read_text(encoding="utf-8"))
+    assert conteudo_json["metadados"]["fonte_series"] == "BCB_SGS_E_FOCUS"
+    assert "benchmarks" in conteudo_json
+    assert len(conteudo_json["simulador_reverso"]) >= 10
+    assert len(conteudo_json["projecao_futura"]) == 10
+
+    html = caminho_html.read_text(encoding="utf-8")
+    assert 'data-tab="comparador"' in html
+    assert 'data-tab="reverso"' in html
+    assert 'data-tab="projecao"' in html
+    assert 'data-tab="metodologia"' in html
+    assert 'id="selectAnoBase"' in html
+    assert 'id="selectAnoReverso"' in html
+    assert 'id="sliderSpreadSaude"' in html
+    assert 'id="sliderSpreadEducacao"' in html
+    assert 'id="familyEditor"' in html
+    assert "BCB SGS" in html
+    assert "RN 63 / RN 563" in html
+
