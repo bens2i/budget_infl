@@ -151,7 +151,7 @@
     }
 
     .money-input {
-      width: 122px;
+      width: 108px;
       text-align: right;
       font-weight: 600;
       padding: 5px 8px;
@@ -350,7 +350,7 @@
 
     .events-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
       gap: 10px;
     }
 
@@ -365,12 +365,22 @@
     .event-item.ans { border-left-color: var(--danger); background: #fff5f5; }
     .event-item.educ { border-left-color: var(--purple); background: #f5f3ff; }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
     }
 
     th, td {
@@ -392,7 +402,7 @@
     }
 
     tr.cat-row { background: #f1f5f9; font-weight: 700; }
-    tr.sub-row td:first-child { padding-left: 24px; color: var(--slate); }
+    tr.sub-row td:first-child { padding-left: 22px; color: var(--slate); }
     tr.total-row { background: #0f172a; color: #fff; font-weight: 700; }
     tr.total-row td { border-bottom: none; }
     tr.annual-row { background: #1e293b; color: #e2e8f0; font-weight: 600; }
@@ -414,7 +424,7 @@
 
     .method-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
       gap: 18px;
     }
 
@@ -439,6 +449,143 @@
       padding: 4px 10px;
       border-radius: 8px;
       font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 12px 12px 0;
+      }
+
+      .topbar-head {
+        padding-bottom: 8px;
+      }
+
+      .topbar h1 {
+        font-size: 1.08rem;
+      }
+
+      .tabs-nav {
+        gap: 4px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .tabs-nav::-webkit-scrollbar { display: none; }
+
+      .tab-btn {
+        padding: 9px 12px;
+        font-size: 0.82rem;
+      }
+
+      .container {
+        padding: 14px 12px 36px;
+      }
+
+      .card, .controls-bar {
+        padding: 14px 12px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+      }
+
+      .controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .control-group {
+        width: 100%;
+        gap: 8px;
+      }
+
+      .control-group label {
+        width: 100%;
+        font-size: 0.82rem;
+      }
+
+      .control-group select,
+      .control-group .money-input,
+      .control-group .btn-dark {
+        flex: 1 1 130px;
+        min-height: 38px;
+        font-size: 16px;
+      }
+
+      .bench-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .bench-item {
+        padding: 9px 10px;
+      }
+
+      .bench-item strong { font-size: 0.98rem; }
+      .bench-item small { font-size: 0.72rem; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .kpi-card {
+        padding: 12px;
+      }
+
+      .kpi-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+
+      .kpi-value {
+        font-size: 1.16rem;
+        word-break: break-word;
+      }
+
+      .kpi-annual { font-size: 0.76rem; }
+      .kpi-sub { font-size: 0.74rem; }
+
+      .chart-box { height: 260px; }
+      .chart-box-tall { height: 285px; }
+
+      .sim-grid, .rules-box, .family-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-scroll-hint { display: block; }
+
+      table { font-size: 0.8rem; }
+
+      th, td { padding: 7px 8px; }
+
+      .table-wrap table th:first-child,
+      .table-wrap table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        min-width: 132px;
+        max-width: 165px;
+        white-space: normal;
+        line-height: 1.25;
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+      }
+
+      .table-wrap table thead th:first-child { background: var(--surface-alt); z-index: 3; }
+      .table-wrap table tr.cat-row td:first-child { background: #f1f5f9; }
+      .table-wrap table tr.sub-row td:first-child { background: #ffffff; padding-left: 14px; }
+      .table-wrap table tbody tr:not(.cat-row):not(.sub-row):not(.total-row):not(.annual-row) td:first-child { background: #ffffff; }
+      .table-wrap table tr.total-row td:first-child { background: #0f172a; }
+      .table-wrap table tr.annual-row td:first-child { background: #1e293b; }
+
+      td .money-input {
+        width: 94px;
+        min-height: 34px;
+        font-size: 15px;
+        padding: 4px 6px;
+      }
+
+      .hint-pill { font-size: 0.75rem; }
     }
   </style>
 </head>
@@ -539,6 +686,7 @@
           </div>
           <span class="hint-pill">Entrada sempre mensal (R$/mes) &rarr; Anual calculado automaticamente</span>
         </div>
+        <p class="mobile-scroll-hint">Deslize a tabela para o lado para ver todas as colunas &rarr;</p>
         <table>
           <thead>
             <tr>
@@ -547,7 +695,6 @@
               <th id="thBaseAno">Base Mensal (R$)</th>
               <th>Corrigido Mensal</th>
               <th id="thAtualAno">Atual Mensal (R$)</th>
-              <th>Atual Anual (x12)</th>
               <th>Inflacao %</th>
               <th>Efeito Inflacao</th>
               <th>Estilo de Vida</th>
@@ -658,6 +805,7 @@
       <section class="card table-wrap" style="margin-top:20px">
         <h2 class="section-title">Detalhamento Editavel do Simulador Reverso por Categoria</h2>
         <p class="section-desc">Edite o gasto atual mensal de qualquer categoria abaixo para simular instantaneamente o equivalente no passado (mensal e anual).</p>
+        <p class="mobile-scroll-hint">Deslize a tabela para o lado para ver todas as colunas &rarr;</p>
         <table>
           <thead>
             <tr>
@@ -768,6 +916,7 @@
 
       <section class="card table-wrap">
         <h2 class="section-title">Tabela Anual da Projecao Futura (Mensal e Anual)</h2>
+        <p class="mobile-scroll-hint">Deslize a tabela para o lado para ver todas as colunas &rarr;</p>
         <table>
           <thead>
             <tr>
@@ -1528,7 +1677,6 @@ Fator_Educacao = Fator_IPCA * (1 + spread_educacao)^anos * Transicao_Ciclo_Escol
           <td><input type="number" class="money-input cat-input" min="0" step="50" value="${cat.total_base.toFixed(2)}" data-edit-cat-base="${cat.categoria}" /></td>
           <td>${fmtBRL(cat.total_corrigido_inflacao)}</td>
           <td><input type="number" class="money-input cat-input" min="0" step="50" value="${cat.total_atual_real.toFixed(2)}" data-edit-cat-atual="${cat.categoria}" /></td>
-          <td>${fmtBRL(cat.total_atual_real * 12)}</td>
           <td>${fmtPct(cat.inflacao_pessoal_acumulada_pct)}</td>
           <td>${fmtSignedBRL(cat.efeito_inflacao_brl)}</td>
           <td class="${clsCat}">${fmtSignedBRL(cat.efeito_estilo_vida_brl)}</td>
@@ -1542,7 +1690,6 @@ Fator_Educacao = Fator_IPCA * (1 + spread_educacao)^anos * Transicao_Ciclo_Escol
             <td><input type="number" class="money-input" min="0" step="50" value="${sub.valor_mensal_base.toFixed(2)}" data-edit-sub-base="${catIdx}:${subIdx}" /></td>
             <td>${fmtBRL(sub.valor_corrigido_inflacao)}</td>
             <td><input type="number" class="money-input" min="0" step="50" value="${sub.valor_mensal_atual.toFixed(2)}" data-edit-sub-atual="${catIdx}:${subIdx}" /></td>
-            <td>${fmtBRL(sub.valor_mensal_atual * 12)}</td>
             <td>${fmtPct(sub.inflacao_pessoal_acumulada_pct)}</td>
             <td>${fmtSignedBRL(sub.efeito_inflacao_brl)}</td>
             <td class="${clsSub}">${fmtSignedBRL(sub.efeito_estilo_vida_brl)}</td>
@@ -1553,14 +1700,14 @@ Fator_Educacao = Fator_IPCA * (1 + spread_educacao)^anos * Transicao_Ciclo_Escol
       html += `<tr class="total-row">
         <td>TOTAL MENSAL (R$/mes)</td><td>--</td>
         <td>${fmtBRL(r.total_base)}</td><td>${fmtBRL(r.total_corrigido_inflacao)}</td>
-        <td>${fmtBRL(r.total_atual_real)}</td><td>${fmtBRL(r.total_atual_real * 12)}</td>
+        <td>${fmtBRL(r.total_atual_real)}</td>
         <td>${fmtPct(r.inflacao_pessoal_acumulada_pct)}</td>
         <td>${fmtSignedBRL(r.efeito_inflacao_brl)}</td><td>${fmtSignedBRL(r.efeito_estilo_vida_brl)}</td>
       </tr>
       <tr class="annual-row">
         <td>TOTAL ANUAL (x12 meses)</td><td>--</td>
         <td>${fmtBRL(r.total_base * 12)}</td><td>${fmtBRL(r.total_corrigido_inflacao * 12)}</td>
-        <td>${fmtBRL(r.total_atual_real * 12)}</td><td>--</td>
+        <td>${fmtBRL(r.total_atual_real * 12)}</td>
         <td>${fmtPct(r.inflacao_pessoal_acumulada_pct)}</td>
         <td>${fmtSignedBRL(r.efeito_inflacao_brl * 12)}</td><td>${fmtSignedBRL(r.efeito_estilo_vida_brl * 12)}</td>
       </tr>`;
