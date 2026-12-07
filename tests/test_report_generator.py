@@ -128,6 +128,7 @@ def test_gerar_dashboard_fase2_quatro_abas_bcb_e_metodologia(tmp_path: Path) -> 
     assert 'id="metodSyncStatus"' in html
     assert 'id="btnAtualizarDados"' in html
     assert "sincronizarDadosBcbAoVivo" in html
+    assert 'data-goatcounter="https://bens2i.goatcounter.com/count"' in html
     assert "TOTAL ANUAL (x12 meses)" in html
     assert "RN 63 / RN 563" in html
     assert "BCB SGS" not in html
