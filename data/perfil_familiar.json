@@ -1,0 +1,37 @@
+{
+  "ano_referencia": 2026,
+  "spread_saude_aa_pct": "4.50",
+  "spread_educacao_aa_pct": "3.00",
+  "aplicar_faixa_etaria_ans": true,
+  "aplicar_ciclo_escolar": true,
+  "membros": [
+    {
+      "nome": "Titular",
+      "papel": "titular",
+      "idade_atual": 42,
+      "peso_plano_saude": "1.00",
+      "em_idade_escolar": false
+    },
+    {
+      "nome": "Conjuge",
+      "papel": "conjuge",
+      "idade_atual": 40,
+      "peso_plano_saude": "1.00",
+      "em_idade_escolar": false
+    },
+    {
+      "nome": "Filho 1",
+      "papel": "filho",
+      "idade_atual": 13,
+      "peso_plano_saude": "0.50",
+      "em_idade_escolar": true
+    },
+    {
+      "nome": "Filho 2",
+      "papel": "filho",
+      "idade_atual": 9,
+      "peso_plano_saude": "0.50",
+      "em_idade_escolar": true
+    }
+  ]
+}
