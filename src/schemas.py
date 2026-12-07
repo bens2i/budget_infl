@@ -278,6 +278,50 @@ class MetadadosRelatorio:
     ano_base: int
     ano_atual: int
     data_geracao_iso: str
+    fonte_series: str = "CSV_MANUAL"
+    horizonte_projecao_anos: int = 0
+
+
+@dataclass(frozen=True)
+class BenchmarksEconomicos:
+    """Benchmarks oficiais do BCB (IPCA, IGP-M, Selic e Dolar PTAX) no periodo."""
+
+    ipca_acumulado_pct: Decimal
+    igpm_acumulado_pct: Decimal
+    selic_acumulada_pct: Decimal
+    dolar_ano_base: Decimal
+    dolar_ano_atual: Decimal
+    variacao_dolar_pct: Decimal
+    equivalente_usd_base: Decimal
+    equivalente_usd_atual: Decimal
+
+
+@dataclass(frozen=True)
+class ResultadoReversoAno:
+    """Equivalencia do gasto atual deflacionado para um ano do passado."""
+
+    ano_passado: int
+    valor_equivalente_brl: Decimal
+    valor_equivalente_usd: Decimal
+    dolar_no_ano: Decimal
+    fator_inflacao_pessoal: Decimal
+    inflacao_pessoal_ate_atual_pct: Decimal
+    selic_ate_atual_pct: Decimal
+    por_categoria: dict[str, Decimal]
+
+
+@dataclass(frozen=True)
+class ProjecaoAno:
+    """Projecao anual futura do orcamento familiar com eventos demograficos."""
+
+    ano: int
+    total_nominal_brl: Decimal
+    total_real_base_atual_brl: Decimal
+    total_usd: Decimal
+    ipca_anual_pct: Decimal
+    dolar_projetado: Decimal
+    por_categoria: dict[str, Decimal]
+    eventos_demograficos: tuple[dict[str, object], ...]
 
 
 @dataclass(frozen=True)
@@ -287,3 +331,8 @@ class RelatorioInflacao:
     metadados: MetadadosRelatorio
     resumo_geral: ResumoGeral
     detalhamento_categorias: tuple[ResultadoCategoria, ...]
+    benchmarks: BenchmarksEconomicos | None = None
+    simulador_reverso: tuple[ResultadoReversoAno, ...] = ()
+    projecao_futura: tuple[ProjecaoAno, ...] = ()
+    series_bcb_embutidas: dict[str, object] | None = None
+    perfil_familiar_embutido: dict[str, object] | None = None
