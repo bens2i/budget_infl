@@ -1,0 +1,297 @@
+{
+  "metadados": {
+    "ano_base": 2020,
+    "ano_atual": 2026,
+    "data_geracao_iso": "2026-12-07T11:00:15+00:00"
+  },
+  "resumo_geral": {
+    "total_base": 20000.0,
+    "total_corrigido_inflacao": 29128.0,
+    "total_atual_real": 30000.0,
+    "inflacao_pessoal_acumulada_pct": 45.64,
+    "variacao_total_real_pct": 50.0,
+    "efeito_inflacao_brl": 9128.0,
+    "efeito_estilo_vida_brl": 872.0
+  },
+  "detalhamento_categorias": [
+    {
+      "categoria": "Moradia",
+      "total_base": 6200.0,
+      "total_corrigido_inflacao": 9060.0,
+      "total_atual_real": 9450.0,
+      "inflacao_pessoal_acumulada_pct": 46.13,
+      "variacao_total_real_pct": 52.42,
+      "efeito_inflacao_brl": 2860.0,
+      "efeito_estilo_vida_brl": 390.0,
+      "subcategorias": [
+        {
+          "categoria": "Moradia",
+          "subcategoria": "Aluguel",
+          "indexador_codigo": "IGPM",
+          "fator_acumulado": 1.5,
+          "valor_mensal_base": 4200.0,
+          "valor_corrigido_inflacao": 6300.0,
+          "valor_mensal_atual": 6500.0,
+          "inflacao_pessoal_acumulada_pct": 50.0,
+          "variacao_total_real_pct": 54.76,
+          "efeito_inflacao_brl": 2100.0,
+          "efeito_estilo_vida_brl": 200.0
+        },
+        {
+          "categoria": "Moradia",
+          "subcategoria": "Condominio e IPTU",
+          "indexador_codigo": "IPCA_GERAL",
+          "fator_acumulado": 1.38,
+          "valor_mensal_base": 1200.0,
+          "valor_corrigido_inflacao": 1656.0,
+          "valor_mensal_atual": 1850.0,
+          "inflacao_pessoal_acumulada_pct": 38.0,
+          "variacao_total_real_pct": 54.17,
+          "efeito_inflacao_brl": 456.0,
+          "efeito_estilo_vida_brl": 194.0
+        },
+        {
+          "categoria": "Moradia",
+          "subcategoria": "Energia Agua e Internet",
+          "indexador_codigo": "IPCA_GERAL",
+          "fator_acumulado": 1.38,
+          "valor_mensal_base": 800.0,
+          "valor_corrigido_inflacao": 1104.0,
+          "valor_mensal_atual": 1100.0,
+          "inflacao_pessoal_acumulada_pct": 38.0,
+          "variacao_total_real_pct": 37.5,
+          "efeito_inflacao_brl": 304.0,
+          "efeito_estilo_vida_brl": -4.0
+        }
+      ]
+    },
+    {
+      "categoria": "Alimentacao",
+      "total_base": 3800.0,
+      "total_corrigido_inflacao": 5548.0,
+      "total_atual_real": 5900.0,
+      "inflacao_pessoal_acumulada_pct": 46.0,
+      "variacao_total_real_pct": 55.26,
+      "efeito_inflacao_brl": 1748.0,
+      "efeito_estilo_vida_brl": 352.0,
+      "subcategorias": [
+        {
+          "categoria": "Alimentacao",
+          "subcategoria": "Supermercado",
+          "indexador_codigo": "IPCA_ALIM",
+          "fator_acumulado": 1.46,
+          "valor_mensal_base": 2600.0,
+          "valor_corrigido_inflacao": 3796.0,
+          "valor_mensal_atual": 4000.0,
+          "inflacao_pessoal_acumulada_pct": 46.0,
+          "variacao_total_real_pct": 53.85,
+          "efeito_inflacao_brl": 1196.0,
+          "efeito_estilo_vida_brl": 204.0
+        },
+        {
+          "categoria": "Alimentacao",
+          "subcategoria": "Restaurantes e Delivery",
+          "indexador_codigo": "IPCA_ALIM",
+          "fator_acumulado": 1.46,
+          "valor_mensal_base": 1200.0,
+          "valor_corrigido_inflacao": 1752.0,
+          "valor_mensal_atual": 1900.0,
+          "inflacao_pessoal_acumulada_pct": 46.0,
+          "variacao_total_real_pct": 58.33,
+          "efeito_inflacao_brl": 552.0,
+          "efeito_estilo_vida_brl": 148.0
+        }
+      ]
+    },
+    {
+      "categoria": "Saude",
+      "total_base": 2400.0,
+      "total_corrigido_inflacao": 3654.0,
+      "total_atual_real": 4150.0,
+      "inflacao_pessoal_acumulada_pct": 52.25,
+      "variacao_total_real_pct": 72.92,
+      "efeito_inflacao_brl": 1254.0,
+      "efeito_estilo_vida_brl": 496.0,
+      "subcategorias": [
+        {
+          "categoria": "Saude",
+          "subcategoria": "Plano de Saude",
+          "indexador_codigo": "ANS_SAUDE",
+          "fator_acumulado": 1.56,
+          "valor_mensal_base": 1900.0,
+          "valor_corrigido_inflacao": 2964.0,
+          "valor_mensal_atual": 3350.0,
+          "inflacao_pessoal_acumulada_pct": 56.0,
+          "variacao_total_real_pct": 76.32,
+          "efeito_inflacao_brl": 1064.0,
+          "efeito_estilo_vida_brl": 386.0
+        },
+        {
+          "categoria": "Saude",
+          "subcategoria": "Farmacia e Consultas",
+          "indexador_codigo": "IPCA_GERAL",
+          "fator_acumulado": 1.38,
+          "valor_mensal_base": 500.0,
+          "valor_corrigido_inflacao": 690.0,
+          "valor_mensal_atual": 800.0,
+          "inflacao_pessoal_acumulada_pct": 38.0,
+          "variacao_total_real_pct": 60.0,
+          "efeito_inflacao_brl": 190.0,
+          "efeito_estilo_vida_brl": 110.0
+        }
+      ]
+    },
+    {
+      "categoria": "Educacao",
+      "total_base": 2600.0,
+      "total_corrigido_inflacao": 3770.0,
+      "total_atual_real": 4100.0,
+      "inflacao_pessoal_acumulada_pct": 45.0,
+      "variacao_total_real_pct": 57.69,
+      "efeito_inflacao_brl": 1170.0,
+      "efeito_estilo_vida_brl": 330.0,
+      "subcategorias": [
+        {
+          "categoria": "Educacao",
+          "subcategoria": "Escola dos Filhos",
+          "indexador_codigo": "EDUCACAO",
+          "fator_acumulado": 1.45,
+          "valor_mensal_base": 2100.0,
+          "valor_corrigido_inflacao": 3045.0,
+          "valor_mensal_atual": 3300.0,
+          "inflacao_pessoal_acumulada_pct": 45.0,
+          "variacao_total_real_pct": 57.14,
+          "efeito_inflacao_brl": 945.0,
+          "efeito_estilo_vida_brl": 255.0
+        },
+        {
+          "categoria": "Educacao",
+          "subcategoria": "Idiomas e Cursos",
+          "indexador_codigo": "EDUCACAO",
+          "fator_acumulado": 1.45,
+          "valor_mensal_base": 500.0,
+          "valor_corrigido_inflacao": 725.0,
+          "valor_mensal_atual": 800.0,
+          "inflacao_pessoal_acumulada_pct": 45.0,
+          "variacao_total_real_pct": 60.0,
+          "efeito_inflacao_brl": 225.0,
+          "efeito_estilo_vida_brl": 75.0
+        }
+      ]
+    },
+    {
+      "categoria": "Transporte",
+      "total_base": 2000.0,
+      "total_corrigido_inflacao": 2800.0,
+      "total_atual_real": 2750.0,
+      "inflacao_pessoal_acumulada_pct": 40.0,
+      "variacao_total_real_pct": 37.5,
+      "efeito_inflacao_brl": 800.0,
+      "efeito_estilo_vida_brl": -50.0,
+      "subcategorias": [
+        {
+          "categoria": "Transporte",
+          "subcategoria": "Combustivel e Manutencao",
+          "indexador_codigo": "IPCA_TRANSP",
+          "fator_acumulado": 1.4,
+          "valor_mensal_base": 1400.0,
+          "valor_corrigido_inflacao": 1960.0,
+          "valor_mensal_atual": 1900.0,
+          "inflacao_pessoal_acumulada_pct": 40.0,
+          "variacao_total_real_pct": 35.71,
+          "efeito_inflacao_brl": 560.0,
+          "efeito_estilo_vida_brl": -60.0
+        },
+        {
+          "categoria": "Transporte",
+          "subcategoria": "Seguro e IPVA",
+          "indexador_codigo": "IPCA_TRANSP",
+          "fator_acumulado": 1.4,
+          "valor_mensal_base": 600.0,
+          "valor_corrigido_inflacao": 840.0,
+          "valor_mensal_atual": 850.0,
+          "inflacao_pessoal_acumulada_pct": 40.0,
+          "variacao_total_real_pct": 41.67,
+          "efeito_inflacao_brl": 240.0,
+          "efeito_estilo_vida_brl": 10.0
+        }
+      ]
+    },
+    {
+      "categoria": "Lazer",
+      "total_base": 1800.0,
+      "total_corrigido_inflacao": 2640.0,
+      "total_atual_real": 2250.0,
+      "inflacao_pessoal_acumulada_pct": 46.67,
+      "variacao_total_real_pct": 25.0,
+      "efeito_inflacao_brl": 840.0,
+      "efeito_estilo_vida_brl": -390.0,
+      "subcategorias": [
+        {
+          "categoria": "Lazer",
+          "subcategoria": "Viagens e Passeios",
+          "indexador_codigo": "CUSTOM_50",
+          "fator_acumulado": 1.5,
+          "valor_mensal_base": 1300.0,
+          "valor_corrigido_inflacao": 1950.0,
+          "valor_mensal_atual": 1600.0,
+          "inflacao_pessoal_acumulada_pct": 50.0,
+          "variacao_total_real_pct": 23.08,
+          "efeito_inflacao_brl": 650.0,
+          "efeito_estilo_vida_brl": -350.0
+        },
+        {
+          "categoria": "Lazer",
+          "subcategoria": "Streaming e Cultura",
+          "indexador_codigo": "IPCA_GERAL",
+          "fator_acumulado": 1.38,
+          "valor_mensal_base": 500.0,
+          "valor_corrigido_inflacao": 690.0,
+          "valor_mensal_atual": 650.0,
+          "inflacao_pessoal_acumulada_pct": 38.0,
+          "variacao_total_real_pct": 30.0,
+          "efeito_inflacao_brl": 190.0,
+          "efeito_estilo_vida_brl": -40.0
+        }
+      ]
+    },
+    {
+      "categoria": "Servicos_Outros",
+      "total_base": 1200.0,
+      "total_corrigido_inflacao": 1656.0,
+      "total_atual_real": 1400.0,
+      "inflacao_pessoal_acumulada_pct": 38.0,
+      "variacao_total_real_pct": 16.67,
+      "efeito_inflacao_brl": 456.0,
+      "efeito_estilo_vida_brl": -256.0,
+      "subcategorias": [
+        {
+          "categoria": "Servicos_Outros",
+          "subcategoria": "Servicos Domesticos",
+          "indexador_codigo": "IPCA_GERAL",
+          "fator_acumulado": 1.38,
+          "valor_mensal_base": 700.0,
+          "valor_corrigido_inflacao": 966.0,
+          "valor_mensal_atual": 850.0,
+          "inflacao_pessoal_acumulada_pct": 38.0,
+          "variacao_total_real_pct": 21.43,
+          "efeito_inflacao_brl": 266.0,
+          "efeito_estilo_vida_brl": -116.0
+        },
+        {
+          "categoria": "Servicos_Outros",
+          "subcategoria": "Assinaturas e Diversos",
+          "indexador_codigo": "IPCA_GERAL",
+          "fator_acumulado": 1.38,
+          "valor_mensal_base": 500.0,
+          "valor_corrigido_inflacao": 690.0,
+          "valor_mensal_atual": 550.0,
+          "inflacao_pessoal_acumulada_pct": 38.0,
+          "variacao_total_real_pct": 10.0,
+          "efeito_inflacao_brl": 190.0,
+          "efeito_estilo_vida_brl": -140.0
+        }
+      ]
+    }
+  ]
+}
