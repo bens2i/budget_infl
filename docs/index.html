@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Inflacao Pessoal</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --slate: #475569;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .topbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.38rem;
+      letter-spacing: -0.02em;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: #60a5fa;
+      background: rgba(96, 165, 250, 0.12);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 52px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    select, input[type="number"], input[type="text"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .money-input {
+      width: 122px;
+      text-align: right;
+      font-weight: 600;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .money-input:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+
+    .money-input.cat-input {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1.48rem;
+      font-weight: 700;
+      margin: 6px 0 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-annual {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .bench-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .bench-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bench-item span { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .bench-item strong { font-size: 1.08rem; color: var(--text); }
+    .bench-item small { font-size: 0.78rem; color: var(--slate); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-success { background: var(--success-soft); color: var(--success); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title { margin: 0 0 4px; font-size: 1.08rem; font-weight: 700; }
+    .section-desc { margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
+
+    .chart-box { position: relative; height: 330px; width: 100%; }
+    .chart-box-tall { position: relative; height: 370px; width: 100%; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #e2e8f0; }
+    .btn-dark { background: var(--text); color: #fff; border-color: var(--text); }
+    .btn-dark:hover { opacity: 0.88; background: var(--text); }
+    .btn-preset.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 12px;
+    }
+
+    .slider-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .slider-values {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .rules-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .member-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .events-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 10px;
+    }
+
+    .event-item {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .event-item.ans { border-left-color: var(--danger); background: #fff5f5; }
+    .event-item.educ { border-left-color: var(--purple); background: #f5f3ff; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) { text-align: left; }
+
+    thead th {
+      background: var(--surface-alt);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    tr.cat-row { background: #f1f5f9; font-weight: 700; }
+    tr.sub-row td:first-child { padding-left: 24px; color: var(--slate); }
+    tr.total-row { background: #0f172a; color: #fff; font-weight: 700; }
+    tr.total-row td { border-bottom: none; }
+    tr.annual-row { background: #1e293b; color: #e2e8f0; font-weight: 600; }
+    tr.annual-row td { border-bottom: none; }
+
+    .num-pos { color: var(--danger); font-weight: 600; }
+    .num-neg { color: var(--success); font-weight: 600; }
+
+    .formula-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .meta-footer-box {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.83rem;
+      color: var(--slate);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint-pill {
+      font-size: 0.8rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-head">
+        <h1>Simulador e Comparador de Inflacao Pessoal</h1>
+      </div>
+
+      <nav class="tabs-nav" role="tablist" aria-label="Secoes do Simulador">
+        <button class="tab-btn active" data-tab="comparador" role="tab">1. Comparador (Passado &rarr; Atual)</button>
+        <button class="tab-btn" data-tab="reverso" role="tab">2. Simulador Reverso (Atual &rarr; Passado)</button>
+        <button class="tab-btn" data-tab="projecao" role="tab">3. Projecao Futura</button>
+        <button class="tab-btn" data-tab="metodologia" role="tab">4. Metodologia e Fontes</button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- ===================== ABA 1: COMPARADOR ===================== -->
+    <section id="tab-comparador" class="tab-panel active">
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="selectAnoBase">Ano-Base da Comparacao:</label>
+          <select id="selectAnoBase"></select>
+          <span class="tag tag-primary" id="labelPeriodoComp">--</span>
+        </div>
+        <div class="control-group">
+          <label for="inputTotalBaseMensal">Gasto Base Mensal (R$):</label>
+          <input type="number" id="inputTotalBaseMensal" class="money-input" min="0" step="100" />
+          <label for="inputTotalAtualMensal">Gasto Atual Mensal (R$):</label>
+          <input type="number" id="inputTotalAtualMensal" class="money-input" min="0" step="100" />
+          <button type="button" class="btn btn-dark" id="btnReset">Restaurar Cenario Real</button>
+        </div>
+      </div>
+
+      <div class="bench-strip" id="benchmarksStrip">
+        <div class="bench-item"><span>IPCA Geral (IBGE)</span><strong id="benchIpca">--</strong><small>Inflacao oficial no periodo</small></div>
+        <div class="bench-item"><span>IGP-M (FGV)</span><strong id="benchIgpm">--</strong><small>Alugueis e contratos</small></div>
+        <div class="bench-item"><span>Selic Acumulada (BCB)</span><strong id="benchSelic">--</strong><small>Custo de oportunidade</small></div>
+        <div class="bench-item"><span>Dolar PTAX (BCB)</span><strong id="benchDolar">--</strong><small id="benchDolarSub">--</small></div>
+      </div>
+
+      <section class="kpi-grid" aria-label="Indicadores de Resumo">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiBase">Gasto Base Mensal</div>
+          <div class="kpi-value" id="kpiBase">--</div>
+          <div class="kpi-annual" id="kpiBaseAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiBaseUsd">Padrao de vida original</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiCorr">Corrigido pela Inflacao (Mensal)</div>
+          <div class="kpi-value" id="kpiCorrigido">--</div>
+          <div class="kpi-annual" id="kpiCorrigidoAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiEfeitoInflacao">Efeito inflacao: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiAtual">Gasto Atual Real (Mensal)</div>
+          <div class="kpi-value" id="kpiAtual">--</div>
+          <div class="kpi-annual" id="kpiAtualAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiVariacaoTotal">Variacao total: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inflacao Pessoal Acumulada</div>
+          <div class="kpi-value" id="kpiInflacaoPct">--</div>
+          <div class="kpi-annual" id="kpiInflacaoAnualEq">--</div>
+          <div class="kpi-sub"><span class="tag tag-amber">Ponderada pela cesta familiar</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Variacao de Estilo de Vida</div>
+          <div class="kpi-value" id="kpiEstiloVida">--</div>
+          <div class="kpi-annual" id="kpiEstiloVidaAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiEstiloTag">--</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Comparativo Mensal por Categoria (Base vs. Corrigido vs. Atual)</h2>
+          <p class="section-desc">Valores mensais em R$ atualizados instantaneamente ao editar valores, ano-base, spreads ou sliders.</p>
+          <div class="chart-box"><canvas id="comparisonChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Decomposicao da Variacao Mensal (R$)</h2>
+          <p class="section-desc">Quanto veio da inflacao setorial/etaria vs. mudanca de estilo de vida.</p>
+          <div class="chart-box"><canvas id="decompositionChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="card table-wrap" style="margin-top:20px" aria-label="Detalhamento Editavel por Categoria e Subcategoria">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <div>
+            <h2 class="section-title">Orcamento Mensal Editavel por Categoria e Subcategoria</h2>
+            <p class="section-desc" style="margin-bottom:0;">
+              Edite qualquer valor mensal de <strong>Base</strong> ou <strong>Atual</strong> — no detalhe da subcategoria ou diretamente no total da categoria — e o total mensal e anual (x12) atualiza na hora.
+            </p>
+          </div>
+          <span class="hint-pill">Entrada sempre mensal (R$/mes) &rarr; Anual calculado automaticamente</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria / Subcategoria</th>
+              <th>Regra / Indice</th>
+              <th id="thBaseAno">Base Mensal (R$)</th>
+              <th>Corrigido Mensal</th>
+              <th id="thAtualAno">Atual Mensal (R$)</th>
+              <th>Atual Anual (x12)</th>
+              <th>Inflacao %</th>
+              <th>Efeito Inflacao</th>
+              <th>Estilo de Vida</th>
+            </tr>
+          </thead>
+          <tbody id="detailsTableBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card" aria-label="Simulador Interativo">
+        <h2 class="section-title">Simulador Interativo ("E se?") &amp; Spreads Editaveis</h2>
+        <p class="section-desc">
+          Ajuste os spreads de Saude e Educacao (padroes sugeridos: +4,5% e +3,0% a.a. acima do IPCA), ative/desative regras etarias ou teste cortes percentuais por categoria.
+        </p>
+
+        <div class="rules-box">
+          <div>
+            <div class="slider-top">
+              <span>Spread Saude (acima IPCA a.a.)</span>
+              <span id="lblSpreadSaude">+4,5%</span>
+            </div>
+            <input type="range" id="sliderSpreadSaude" min="0" max="15" step="0.5" value="4.5" />
+            <label style="font-size:0.8rem;display:flex;gap:6px;align-items:center;margin-top:6px;">
+              <input type="checkbox" id="chkAnsFaixas" checked /> Aplicar faixas etarias ANS
+            </label>
+          </div>
+          <div>
+            <div class="slider-top">
+              <span>Spread Educacao (acima IPCA a.a.)</span>
+              <span id="lblSpreadEducacao">+3,0%</span>
+            </div>
+            <input type="range" id="sliderSpreadEducacao" min="0" max="15" step="0.5" value="3.0" />
+            <label style="font-size:0.8rem;display:flex;gap:6px;align-items:center;margin-top:6px;">
+              <input type="checkbox" id="chkCicloEscolar" checked /> Aplicar ciclo escolar por idade
+            </label>
+          </div>
+          <div>
+            <div class="slider-top">
+              <span>Choque Adicional de Inflacao (global)</span>
+              <span id="projInflacaoLabel">+0,0%</span>
+            </div>
+            <input type="range" id="sliderProjInflacao" min="0" max="30" step="0.5" value="0" />
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">
+              Aplica um choque extra uniforme sobre o valor corrigido no comparador.
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-grid" id="categorySliders"></div>
+      </section>
+    </section>
+
+    <!-- ===================== ABA 2: SIMULADOR REVERSO ===================== -->
+    <section id="tab-reverso" class="tab-panel">
+      <div class="controls-bar">
+        <div class="control-group" style="flex:1;min-width:260px;">
+          <label for="selectAnoReverso">Quanto meu gasto mensal atual equivaleria em:</label>
+          <select id="selectAnoReverso"></select>
+          <input type="range" id="sliderAnoReverso" min="2005" max="2025" step="1" value="2018" style="max-width:220px;" />
+        </div>
+        <div class="control-group">
+          <label for="inputRevAtualMensal">Gasto Atual Mensal (R$):</label>
+          <input type="number" id="inputRevAtualMensal" class="money-input" min="0" step="100" />
+          <span class="tag tag-purple" id="badgeReversoInfo">Sincronizado com categorias</span>
+        </div>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblRevAtual">Gasto Atual Mensal</div>
+          <div class="kpi-value" id="kpiRevAtual">--</div>
+          <div class="kpi-annual" id="kpiRevAtualAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiRevAtualUsd">Equivalente em US$ hoje</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblRevPassado">Equivalente Mensal no Passado</div>
+          <div class="kpi-value" style="color:var(--primary)" id="kpiRevEquivalente">--</div>
+          <div class="kpi-annual" id="kpiRevEquivalenteAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiRevEquivSub">Mesmo padrao de vida na epoca</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblRevUsd">Equivalente Mensal em US$</div>
+          <div class="kpi-value" id="kpiRevUsd">--</div>
+          <div class="kpi-annual" id="kpiRevUsdAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiRevDolarCotacao">PTAX media do ano</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inflacao Pessoal ate Hoje</div>
+          <div class="kpi-value" style="color:var(--amber)" id="kpiRevInflacao">--</div>
+          <div class="kpi-annual" id="kpiRevSelic">Selic no mesmo periodo: --</div>
+          <div class="kpi-sub">Ponderada pela sua cesta de gastos</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Curva Historica de Equivalencia Mensal (R$/mes)</h2>
+          <p class="section-desc">Quanto o seu gasto mensal atual custaria em cada ano do passado (pela sua cesta).</p>
+          <div class="chart-box"><canvas id="reversoLineChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Por Categoria (Mensal): Ano Passado vs. Atual</h2>
+          <p class="section-desc">Deflacao individual respeitando o indexador setorial e regras etarias de cada categoria.</p>
+          <div class="chart-box"><canvas id="reversoBarChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="card table-wrap" style="margin-top:20px">
+        <h2 class="section-title">Detalhamento Editavel do Simulador Reverso por Categoria</h2>
+        <p class="section-desc">Edite o gasto atual mensal de qualquer categoria abaixo para simular instantaneamente o equivalente no passado (mensal e anual).</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Regra / Indice</th>
+              <th id="thRevAtual">Atual Mensal (R$)</th>
+              <th id="thRevPassado">Equiv. Mensal Passado</th>
+              <th>Equiv. Anual Passado (x12)</th>
+              <th>Fator Acumulado</th>
+              <th>Inflacao no Periodo</th>
+            </tr>
+          </thead>
+          <tbody id="reversoTableBody"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ===================== ABA 3: PROJECAO FUTURA ===================== -->
+    <section id="tab-projecao" class="tab-panel">
+      <div class="controls-bar">
+        <div class="control-group">
+          <label>Cenario Macro:</label>
+          <button type="button" class="btn btn-preset" data-preset="conservador">Conservador</button>
+          <button type="button" class="btn btn-preset active" data-preset="base">Base (Focus)</button>
+          <button type="button" class="btn btn-preset" data-preset="estresse">Estresse</button>
+        </div>
+        <div class="control-group">
+          <label for="sliderHorizonte">Horizonte:</label>
+          <input type="range" id="sliderHorizonte" min="1" max="15" step="1" value="10" style="width:140px;" />
+          <strong id="lblHorizonte">10 anos</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Premissas da Projecao e Composicao Familiar (Editaveis)</h2>
+        <p class="section-desc">Base pre-carregada com as expectativas do Boletim Focus. Edite os cenarios ou as idades dos membros para ver os saltos de faixa etaria e ciclos escolares em tempo real.</p>
+
+        <div class="sim-grid">
+          <div class="slider-card">
+            <div class="slider-top"><span>Choque IPCA anual (p.p. sobre Focus)</span><span id="lblChoqueIpca">0,0 p.p.</span></div>
+            <input type="range" id="sliderChoqueIpca" min="-2" max="6" step="0.25" value="0" />
+            <div class="slider-values"><span>Focus base: <span id="focusIpcaInfo">--</span></span><span>Longo prazo editavel</span></div>
+          </div>
+          <div class="slider-card">
+            <div class="slider-top"><span>Choque IGP-M anual (p.p. sobre Focus)</span><span id="lblChoqueIgpm">0,0 p.p.</span></div>
+            <input type="range" id="sliderChoqueIgpm" min="-3" max="8" step="0.25" value="0" />
+            <div class="slider-values"><span>Focus base: <span id="focusIgpmInfo">--</span></span><span>Alugueis e contratos</span></div>
+          </div>
+          <div class="slider-card">
+            <div class="slider-top"><span>Variacao Adicional do Dolar (%)</span><span id="lblChoqueDolar">0%</span></div>
+            <input type="range" id="sliderChoqueDolar" min="-20" max="40" step="2" value="0" />
+            <div class="slider-values"><span>Focus base: <span id="focusDolarInfo">--</span></span><span>Impacta equivalencia US$</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:0.92rem;">Idades dos Membros da Familia (em <span id="lblAnoRefFamilia">--</span>) — altera faixas ANS e ciclo escolar:</strong>
+          <button type="button" class="btn" id="btnAddMembro">+ Adicionar Filho/Dependente</button>
+        </div>
+        <div class="family-grid" id="familyEditor"></div>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblProjFinal">Gasto Mensal Nominal Projetado</div>
+          <div class="kpi-value" style="color:var(--danger)" id="kpiProjNominal">--</div>
+          <div class="kpi-annual" id="kpiProjNominalAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiProjCrescimento">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gasto Mensal Real (Precos de Hoje)</div>
+          <div class="kpi-value" style="color:var(--primary)" id="kpiProjReal">--</div>
+          <div class="kpi-annual" id="kpiProjRealAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiProjRealSub">Descontado o IPCA projetado</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Equivalente Mensal em US$</div>
+          <div class="kpi-value" id="kpiProjUsd">--</div>
+          <div class="kpi-annual" id="kpiProjUsdAnual">Anual: --</div>
+          <div class="kpi-sub" id="kpiProjDolarSub">Dolar projetado</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Eventos Demograficos</div>
+          <div class="kpi-value" style="color:var(--purple)" id="kpiProjEventos">--</div>
+          <div class="kpi-annual" id="kpiProjBaseAtual">Partindo de: --</div>
+          <div class="kpi-sub">Saltos ANS + transicoes escolares</div>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Trajetoria Anual Projetada (R$/mes: Nominal vs. Real vs. So IPCA)</h2>
+          <p class="section-desc">A distancia entre a linha vermelha (cesta pessoal) e a tracejada (so IPCA) evidencia o peso de Saude, Educacao e Idade.</p>
+          <div class="chart-box-tall"><canvas id="projecaoLineChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h2 class="section-title">Composicao Projetada por Categoria (R$/mes)</h2>
+          <p class="section-desc">Evolucao empilhada das 7 categorias ao longo dos proximos anos.</p>
+          <div class="chart-box-tall"><canvas id="projecaoStackChart"></canvas></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:20px">
+        <h2 class="section-title">Linha do Tempo de Eventos Demograficos (ANS &amp; Ciclo Escolar)</h2>
+        <p class="section-desc">Anos exatos em que cada membro da familia muda de faixa etaria do plano de saude ou de etapa escolar.</p>
+        <div class="events-list" id="eventosTimeline"></div>
+      </section>
+
+      <section class="card table-wrap">
+        <h2 class="section-title">Tabela Anual da Projecao Futura (Mensal e Anual)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Ano</th>
+              <th>IPCA Proj.</th>
+              <th>Nominal (R$/mes)</th>
+              <th>Nominal (R$/ano)</th>
+              <th>Real Hoje (R$/mes)</th>
+              <th>Em US$/mes</th>
+              <th>Saude (R$/mes)</th>
+              <th>Educacao (R$/mes)</th>
+              <th>Eventos</th>
+            </tr>
+          </thead>
+          <tbody id="projecaoTableBody"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ===================== ABA 4: METODOLOGIA ===================== -->
+    <section id="tab-metodologia" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">Metodologia e Fontes dos Dados</h2>
+        <p class="section-desc">
+          Esta pagina abre na mesma aba sem reiniciar sua simulacao. Todos os gastos sao inseridos em base <strong>mensal (R$/mes)</strong> e convertidos automaticamente para base <strong>anual (x12)</strong>.
+        </p>
+
+        <h3>1. De onde vêm os dados economicos</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Indicador</th>
+                <th>Instituicao de Origem</th>
+                <th>Como e aplicado no simulador</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>IPCA Geral</strong></td><td>IBGE / Banco Central do Brasil</td><td>Referencia oficial de inflacao geral e base para Saude e Educacao</td></tr>
+              <tr><td><strong>Subgrupos do IPCA</strong></td><td>IBGE / Banco Central do Brasil</td><td>Alimentacao, Habitacao, Transportes, Saude, Despesas Pessoais e Educacao</td></tr>
+              <tr><td><strong>IGP-M</strong></td><td>FGV / Banco Central do Brasil</td><td>Correcao de alugueis e contratos imobiliarios</td></tr>
+              <tr><td><strong>Dolar Comercial (PTAX)</strong></td><td>Banco Central do Brasil</td><td>Media mensal utilizada para conversao de gastos em dolares e variacao cambial</td></tr>
+              <tr><td><strong>Taxa Selic</strong></td><td>Banco Central do Brasil</td><td>Benchmark de custo de oportunidade acumulado no periodo selecionado</td></tr>
+              <tr><td><strong>Boletim Focus</strong></td><td>Banco Central do Brasil</td><td>Expectativas medianas de mercado (IPCA, IGP-M, Cambio e Selic) como base inicial da projecao futura</td></tr>
+              <tr><td><strong>Faixas Etarias (Saude)</strong></td><td>ANS (RN 63 / RN 563)</td><td>Estrutura oficial das 10 faixas etarias para planos de saude no Brasil</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="card">
+          <h3>2. Como os calculos funcionam</h3>
+          <p style="font-size:0.88rem;color:var(--slate);"><strong>Acumulo de inflacao entre dois anos:</strong></p>
+          <div class="formula-box">Fator_Anual(Y) = produto mensal composto de (1 + variacao_mes)
+Fator_Periodo(Ano_Base -> Ano_Atual) = produto dos fatores anuais no periodo</div>
+
+          <p style="font-size:0.88rem;color:var(--slate);"><strong>Comparador (Passado &rarr; Atual):</strong></p>
+          <div class="formula-box">Valor_Corrigido = Gasto_Base_Mensal * Fator_Periodo
+Efeito_Inflacao = Valor_Corrigido - Gasto_Base_Mensal
+Efeito_Estilo_Vida = Gasto_Atual_Mensal - Valor_Corrigido
+Gasto_Anual = Gasto_Mensal * 12</div>
+
+          <p style="font-size:0.88rem;color:var(--slate);"><strong>Simulador Reverso (Atual &rarr; Passado):</strong></p>
+          <div class="formula-box">Equivalente_Passado(Y) = Gasto_Atual_Mensal / Fator_Periodo(Y -> Atual)
+Equivalente_USD(Y) = Equivalente_Passado(Y) / Dolar_Medio(Y)</div>
+        </div>
+
+        <div class="card">
+          <h3>3. Regras de Saude (ANS) e Educacao (Idade)</h3>
+          <p style="font-size:0.88rem;color:var(--slate);">
+            Planos de saude e mensalidades escolares costumam subir acima do IPCA oficial (inflacao medica e reajustes docentes) e ainda passam por degraus ligados a idade.
+          </p>
+          <div class="formula-box">Fator_Saude = Fator_IPCA * (1 + spread_saude)^anos * Transicao_Faixa_ANS
+Fator_Educacao = Fator_IPCA * (1 + spread_educacao)^anos * Transicao_Ciclo_Escolar</div>
+          <p style="font-size:0.86rem;color:var(--slate);">
+            Os spreads padrao sugeridos sao <strong>+4,5% a.a.</strong> para Saude e <strong>+3,0% a.a.</strong> para Educacao — ambos totalmente editaveis pelo usuario nos sliders.
+          </p>
+          <p style="font-size:0.86rem;color:var(--slate);">
+            <strong>Limites legais da ANS (RN 63 / RN 563):</strong> a tabela padrao respeita as duas travas regulatorias: (i) a ultima faixa (59+) nao passa de 6x a primeira (5,80 &le; 6,00) e (ii) a variacao acumulada da 7ª a 10ª faixa (+127,45%) e menor que a da 1ª a 7ª (+155,00%).
+          </p>
+        </div>
+      </div>
+
+      <div class="method-grid">
+        <div class="card table-wrap">
+          <h3>4. Tabela das 10 Faixas Etarias Oficiais (ANS)</h3>
+          <table>
+            <thead>
+              <tr><th>Faixa ANS</th><th>Idade</th><th>Fator Relativo</th><th>Salto vs. Faixa Anterior</th></tr>
+            </thead>
+            <tbody id="metodAnsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card table-wrap">
+          <h3>5. Tabela de Ciclos Escolares por Idade</h3>
+          <table>
+            <thead>
+              <tr><th>Ciclo Escolar</th><th>Idade</th><th>Multiplicador Relativo</th><th>Comportamento</th></tr>
+            </thead>
+            <tbody id="metodCicloBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>6. Premissas da Projecao Futura e Limitacoes</h3>
+        <ul style="font-size:0.9rem;color:var(--slate);padding-left:20px;margin:8px 0 0;">
+          <li><strong>Boletim Focus como ponto de partida:</strong> para os anos cobertos pelo Boletim Focus, o simulador utiliza as expectativas medianas mais recentes de IPCA, IGP-M, Cambio e Selic. Para anos seguintes dentro do horizonte escolhido, mantem a taxa de longo prazo do ultimo ano disponivel.</li>
+          <li><strong>Nominal vs. Real:</strong> o valor <em>Nominal</em> indica quantos reais serao necessarios no futuro; o valor <em>Real (a precos de hoje)</em> desconta o IPCA projetado para mostrar se o peso real do orcamento cresce (por spreads e envelhecimento) ou cai (como no encerramento da faculdade dos filhos).</li>
+          <li><strong>Personalizacao livre:</strong> como cada familia e plano de saude possui realidade propria, todos os gastos mensais (base e atual), spreads, choques e idades podem ser editados diretamente no simulador.</li>
+        </ul>
+
+        <div class="meta-footer-box" id="metodFooterMeta">
+          <div>
+            <span id="metodFonteTexto">Fonte: Banco Central do Brasil (IBGE, FGV e Boletim Focus)</span>
+            &bull;
+            <span id="metodSyncStatus">Carregando base embutida...</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="metodGeradoTexto">Gerado em 2026-12-07T12:11:14+00:00</span>
+            <button type="button" class="btn" id="btnAtualizarDados" style="padding:4px 10px;font-size:0.78rem;">Atualizar dados agora</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script id="dados-relatorio" type="application/json">{"metadados": {"ano_base": 2020, "ano_atual": 2026, "data_geracao_iso": "2026-12-07T12:11:14+00:00", "fonte_series": "BCB_SGS_E_FOCUS", "horizonte_projecao_anos": 10}, "resumo_geral": {"total_base": 20000.0, "total_corrigido_inflacao": 30608.28, "total_atual_real": 30000.0, "inflacao_pessoal_acumulada_pct": 53.04, "variacao_total_real_pct": 50.0, "efeito_inflacao_brl": 10608.28, "efeito_estilo_vida_brl": -608.28}, "detalhamento_categorias": [{"categoria": "Moradia", "total_base": 6200.0, "total_corrigido_inflacao": 8487.99, "total_atual_real": 9450.0, "inflacao_pessoal_acumulada_pct": 36.9, "variacao_total_real_pct": 52.42, "efeito_inflacao_brl": 2287.99, "efeito_estilo_vida_brl": 962.01, "subcategorias": [{"categoria": "Moradia", "subcategoria": "Aluguel", "indexador_codigo": "IGPM", "fator_acumulado": 1.3542, "valor_mensal_base": 4200.0, "valor_corrigido_inflacao": 5687.52, "valor_mensal_atual": 6500.0, "inflacao_pessoal_acumulada_pct": 35.42, "variacao_total_real_pct": 54.76, "efeito_inflacao_brl": 1487.52, "efeito_estilo_vida_brl": 812.48}, {"categoria": "Moradia", "subcategoria": "Condominio e IPTU", "indexador_codigo": "IPCA_GERAL", "fator_acumulado": 1.4002, "valor_mensal_base": 1200.0, "valor_corrigido_inflacao": 1680.28, "valor_mensal_atual": 1850.0, "inflacao_pessoal_acumulada_pct": 40.02, "variacao_total_real_pct": 54.17, "efeito_inflacao_brl": 480.28, "efeito_estilo_vida_brl": 169.72}, {"categoria": "Moradia", "subcategoria": "Energia Agua e Internet", "indexador_codigo": "IPCA_GERAL", "fator_acumulado": 1.4002, "valor_mensal_base": 800.0, "valor_corrigido_inflacao": 1120.19, "valor_mensal_atual": 1100.0, "inflacao_pessoal_acumulada_pct": 40.02, "variacao_total_real_pct": 37.5, "efeito_inflacao_brl": 320.19, "efeito_estilo_vida_brl": -20.19}]}, {"categoria": "Alimentacao", "total_base": 3800.0, "total_corrigido_inflacao": 5393.45, "total_atual_real": 5900.0, "inflacao_pessoal_acumulada_pct": 41.93, "variacao_total_real_pct": 55.26, "efeito_inflacao_brl": 1593.45, "efeito_estilo_vida_brl": 506.55, "subcategorias": [{"categoria": "Alimentacao", "subcategoria": "Supermercado", "indexador_codigo": "IPCA_ALIM", "fator_acumulado": 1.4193, "valor_mensal_base": 2600.0, "valor_corrigido_inflacao": 3690.25, "valor_mensal_atual": 4000.0, "inflacao_pessoal_acumulada_pct": 41.93, "variacao_total_real_pct": 53.85, "efeito_inflacao_brl": 1090.25, "efeito_estilo_vida_brl": 309.75}, {"categoria": "Alimentacao", "subcategoria": "Restaurantes e Delivery", "indexador_codigo": "IPCA_ALIM", "fator_acumulado": 1.4193, "valor_mensal_base": 1200.0, "valor_corrigido_inflacao": 1703.19, "valor_mensal_atual": 1900.0, "inflacao_pessoal_acumulada_pct": 41.93, "variacao_total_real_pct": 58.33, "efeito_inflacao_brl": 503.19, "efeito_estilo_vida_brl": 196.81}]}, {"categoria": "Saude", "total_base": 2400.0, "total_corrigido_inflacao": 4616.62, "total_atual_real": 4150.0, "inflacao_pessoal_acumulada_pct": 92.36, "variacao_total_real_pct": 72.92, "efeito_inflacao_brl": 2216.62, "efeito_estilo_vida_brl": -466.62, "subcategorias": [{"categoria": "Saude", "subcategoria": "Plano de Saude", "indexador_codigo": "ANS_SAUDE", "fator_acumulado": 2.0613, "valor_mensal_base": 1900.0, "valor_corrigido_inflacao": 3916.5, "valor_mensal_atual": 3350.0, "inflacao_pessoal_acumulada_pct": 106.13, "variacao_total_real_pct": 76.32, "efeito_inflacao_brl": 2016.5, "efeito_estilo_vida_brl": -566.5}, {"categoria": "Saude", "subcategoria": "Farmacia e Consultas", "indexador_codigo": "IPCA_GERAL", "fator_acumulado": 1.4002, "valor_mensal_base": 500.0, "valor_corrigido_inflacao": 700.12, "valor_mensal_atual": 800.0, "inflacao_pessoal_acumulada_pct": 40.02, "variacao_total_real_pct": 60.0, "efeito_inflacao_brl": 200.12, "efeito_estilo_vida_brl": 99.88}]}, {"categoria": "Educacao", "total_base": 2600.0, "total_corrigido_inflacao": 4913.22, "total_atual_real": 4100.0, "inflacao_pessoal_acumulada_pct": 88.97, "variacao_total_real_pct": 57.69, "efeito_inflacao_brl": 2313.22, "efeito_estilo_vida_brl": -813.22, "subcategorias": [{"categoria": "Educacao", "subcategoria": "Escola dos Filhos", "indexador_codigo": "EDUCACAO", "fator_acumulado": 1.8897, "valor_mensal_base": 2100.0, "valor_corrigido_inflacao": 3968.37, "valor_mensal_atual": 3300.0, "inflacao_pessoal_acumulada_pct": 88.97, "variacao_total_real_pct": 57.14, "efeito_inflacao_brl": 1868.37, "efeito_estilo_vida_brl": -668.37}, {"categoria": "Educacao", "subcategoria": "Idiomas e Cursos", "indexador_codigo": "EDUCACAO", "fator_acumulado": 1.8897, "valor_mensal_base": 500.0, "valor_corrigido_inflacao": 944.85, "valor_mensal_atual": 800.0, "inflacao_pessoal_acumulada_pct": 88.97, "variacao_total_real_pct": 60.0, "efeito_inflacao_brl": 444.85, "efeito_estilo_vida_brl": -144.85}]}, {"categoria": "Transporte", "total_base": 2000.0, "total_corrigido_inflacao": 2866.6, "total_atual_real": 2750.0, "inflacao_pessoal_acumulada_pct": 43.33, "variacao_total_real_pct": 37.5, "efeito_inflacao_brl": 866.6, "efeito_estilo_vida_brl": -116.6, "subcategorias": [{"categoria": "Transporte", "subcategoria": "Combustivel e Manutencao", "indexador_codigo": "IPCA_TRANSP", "fator_acumulado": 1.4333, "valor_mensal_base": 1400.0, "valor_corrigido_inflacao": 2006.62, "valor_mensal_atual": 1900.0, "inflacao_pessoal_acumulada_pct": 43.33, "variacao_total_real_pct": 35.71, "efeito_inflacao_brl": 606.62, "efeito_estilo_vida_brl": -106.62}, {"categoria": "Transporte", "subcategoria": "Seguro e IPVA", "indexador_codigo": "IPCA_TRANSP", "fator_acumulado": 1.4333, "valor_mensal_base": 600.0, "valor_corrigido_inflacao": 859.98, "valor_mensal_atual": 850.0, "inflacao_pessoal_acumulada_pct": 43.33, "variacao_total_real_pct": 41.67, "efeito_inflacao_brl": 259.98, "efeito_estilo_vida_brl": -9.98}]}, {"categoria": "Lazer", "total_base": 1800.0, "total_corrigido_inflacao": 2650.12, "total_atual_real": 2250.0, "inflacao_pessoal_acumulada_pct": 47.23, "variacao_total_real_pct": 25.0, "efeito_inflacao_brl": 850.12, "efeito_estilo_vida_brl": -400.12, "subcategorias": [{"categoria": "Lazer", "subcategoria": "Viagens e Passeios", "indexador_codigo": "CUSTOM_50", "fator_acumulado": 1.5, "valor_mensal_base": 1300.0, "valor_corrigido_inflacao": 1950.0, "valor_mensal_atual": 1600.0, "inflacao_pessoal_acumulada_pct": 50.0, "variacao_total_real_pct": 23.08, "efeito_inflacao_brl": 650.0, "efeito_estilo_vida_brl": -350.0}, {"categoria": "Lazer", "subcategoria": "Streaming e Cultura", "indexador_codigo": "IPCA_GERAL", "fator_acumulado": 1.4002, "valor_mensal_base": 500.0, "valor_corrigido_inflacao": 700.12, "valor_mensal_atual": 650.0, "inflacao_pessoal_acumulada_pct": 40.02, "variacao_total_real_pct": 30.0, "efeito_inflacao_brl": 200.12, "efeito_estilo_vida_brl": -50.12}]}, {"categoria": "Servicos_Outros", "total_base": 1200.0, "total_corrigido_inflacao": 1680.28, "total_atual_real": 1400.0, "inflacao_pessoal_acumulada_pct": 40.02, "variacao_total_real_pct": 16.67, "efeito_inflacao_brl": 480.28, "efeito_estilo_vida_brl": -280.28, "subcategorias": [{"categoria": "Servicos_Outros", "subcategoria": "Servicos Domesticos", "indexador_codigo": "IPCA_GERAL", "fator_acumulado": 1.4002, "valor_mensal_base": 700.0, "valor_corrigido_inflacao": 980.17, "valor_mensal_atual": 850.0, "inflacao_pessoal_acumulada_pct": 40.02, "variacao_total_real_pct": 21.43, "efeito_inflacao_brl": 280.17, "efeito_estilo_vida_brl": -130.17}, {"categoria": "Servicos_Outros", "subcategoria": "Assinaturas e Diversos", "indexador_codigo": "IPCA_GERAL", "fator_acumulado": 1.4002, "valor_mensal_base": 500.0, "valor_corrigido_inflacao": 700.12, "valor_mensal_atual": 550.0, "inflacao_pessoal_acumulada_pct": 40.02, "variacao_total_real_pct": 10.0, "efeito_inflacao_brl": 200.12, "efeito_estilo_vida_brl": -150.12}]}], "benchmarks": {"ipca_acumulado_pct": 40.02, "igpm_acumulado_pct": 35.42, "selic_acumulada_pct": 90.03, "dolar_ano_base": 5.1558, "dolar_ano_atual": 5.1928, "variacao_dolar_pct": 0.72, "equivalente_usd_base": 3879.13, "equivalente_usd_atual": 5777.23}, "simulador_reverso": [{"ano_passado": 2006, "valor_equivalente_brl": 7724.44, "valor_equivalente_usd": 3549.67, "dolar_no_ano": 2.1761, "fator_inflacao_pessoal": 3.8838, "inflacao_pessoal_ate_atual_pct": 288.38, "selic_ate_atual_pct": 589.94, "por_categoria": {"Moradia": 2776.37, "Alimentacao": 1425.45, "Saude": 480.42, "Educacao": 762.42, "Transporte": 1177.12, "Lazer": 632.45, "Servicos_Outros": 470.2}}, {"ano_passado": 2007, "valor_equivalente_brl": 8233.87, "valor_equivalente_usd": 4227.05, "dolar_no_ano": 1.9479, "fator_inflacao_pessoal": 3.6435, "inflacao_pessoal_ate_atual_pct": 264.35, "selic_ate_atual_pct": 516.86, "por_categoria": {"Moradia": 2958.85, "Alimentacao": 1578.98, "Saude": 511.79, "Educacao": 820.3, "Transporte": 1201.66, "Lazer": 671.14, "Servicos_Outros": 491.16}}, {"ano_passado": 2008, "valor_equivalente_brl": 8895.7, "valor_equivalente_usd": 4848.85, "dolar_no_ano": 1.8346, "fator_inflacao_pessoal": 3.3724, "inflacao_pessoal_ate_atual_pct": 237.24, "selic_ate_atual_pct": 448.41, "por_categoria": {"Moradia": 3208.58, "Alimentacao": 1754.54, "Saude": 572.52, "Educacao": 894.78, "Transporte": 1229.56, "Lazer": 715.57, "Servicos_Outros": 520.15}}, {"ano_passado": 2009, "valor_equivalente_brl": 9161.72, "valor_equivalente_usd": 4586.36, "dolar_no_ano": 1.9976, "fator_inflacao_pessoal": 3.2745, "inflacao_pessoal_ate_atual_pct": 227.45, "selic_ate_atual_pct": 398.9, "por_categoria": {"Moradia": 3219.67, "Alimentacao": 1810.16, "Saude": 610.12, "Educacao": 961.36, "Transporte": 1258.7, "Lazer": 759.13, "Servicos_Outros": 542.58}}, {"ano_passado": 2010, "valor_equivalente_brl": 9926.41, "valor_equivalente_usd": 5639.69, "dolar_no_ano": 1.7601, "fator_inflacao_pessoal": 3.0222, "inflacao_pessoal_ate_atual_pct": 202.22, "selic_ate_atual_pct": 354.44, "por_categoria": {"Moradia": 3522.31, "Alimentacao": 1998.19, "Saude": 684.01, "Educacao": 1048.72, "Transporte": 1289.06, "Lazer": 809.48, "Servicos_Outros": 574.64}}, {"ano_passado": 2011, "valor_equivalente_brl": 10600.48, "valor_equivalente_usd": 6328.65, "dolar_no_ano": 1.675, "fator_inflacao_pessoal": 2.8301, "inflacao_pessoal_ate_atual_pct": 183.01, "selic_ate_atual_pct": 307.15, "por_categoria": {"Moradia": 3718.89, "Alimentacao": 2141.93, "Saude": 745.54, "Educacao": 1150.42, "Transporte": 1366.93, "Lazer": 864.77, "Servicos_Outros": 612.01}}, {"ano_passado": 2012, "valor_equivalente_brl": 11342.14, "valor_equivalente_usd": 5802.79, "dolar_no_ano": 1.9546, "fator_inflacao_pessoal": 2.645, "inflacao_pessoal_ate_atual_pct": 164.5, "selic_ate_atual_pct": 275.31, "por_categoria": {"Moradia": 3983.96, "Alimentacao": 2353.18, "Saude": 807.92, "Educacao": 1254.12, "Transporte": 1373.27, "Lazer": 921.95, "Servicos_Outros": 647.74}}, {"ano_passado": 2013, "valor_equivalente_brl": 11329.52, "valor_equivalente_usd": 5250.98, "dolar_no_ano": 2.1576, "fator_inflacao_pessoal": 2.6479, "inflacao_pessoal_ate_atual_pct": 164.79, "selic_ate_atual_pct": 246.83, "por_categoria": {"Moradia": 4209.35, "Alimentacao": 2552.66, "Saude": 1001.23, "Educacao": 478.55, "Transporte": 1418.52, "Lazer": 983.16, "Servicos_Outros": 686.03}}, {"ano_passado": 2014, "valor_equivalente_brl": 12032.14, "valor_equivalente_usd": 5112.23, "dolar_no_ano": 2.3536, "fator_inflacao_pessoal": 2.4933, "inflacao_pessoal_ate_atual_pct": 149.33, "selic_ate_atual_pct": 212.71, "por_categoria": {"Moradia": 4403.55, "Alimentacao": 2757.67, "Saude": 1094.56, "Educacao": 524.49, "Transporte": 1471.84, "Lazer": 1050.04, "Servicos_Outros": 729.99}}, {"ano_passado": 2015, "valor_equivalente_brl": 13412.83, "valor_equivalente_usd": 4026.06, "dolar_no_ano": 3.3315, "fator_inflacao_pessoal": 2.2367, "inflacao_pessoal_ate_atual_pct": 123.67, "selic_ate_atual_pct": 176.04, "por_categoria": {"Moradia": 4869.86, "Alimentacao": 3088.82, "Saude": 1290.94, "Educacao": 597.89, "Transporte": 1621.49, "Lazer": 1135.93, "Servicos_Outros": 807.9}}, {"ano_passado": 2016, "valor_equivalente_brl": 14502.88, "valor_equivalente_usd": 4155.44, "dolar_no_ano": 3.4901, "fator_inflacao_pessoal": 2.0686, "inflacao_pessoal_ate_atual_pct": 106.86, "selic_ate_atual_pct": 142.08, "por_categoria": {"Moradia": 5204.67, "Alimentacao": 3354.78, "Saude": 1411.78, "Educacao": 770.06, "Transporte": 1690.18, "Lazer": 1212.71, "Servicos_Outros": 858.71}}, {"ano_passado": 2017, "valor_equivalente_brl": 15600.36, "valor_equivalente_usd": 4887.33, "dolar_no_ano": 3.192, "fator_inflacao_pessoal": 1.923, "inflacao_pessoal_ate_atual_pct": 92.3, "selic_ate_atual_pct": 120.16, "por_categoria": {"Moradia": 5239.91, "Alimentacao": 3292.12, "Saude": 1632.93, "Educacao": 1510.59, "Transporte": 1759.43, "Lazer": 1281.37, "Servicos_Outros": 884.02}}, {"ano_passado": 2018, "valor_equivalente_brl": 16529.82, "valor_equivalente_usd": 4523.14, "dolar_no_ano": 3.6545, "fator_inflacao_pessoal": 1.8149, "inflacao_pessoal_ate_atual_pct": 81.49, "selic_ate_atual_pct": 106.87, "por_categoria": {"Moradia": 5564.73, "Alimentacao": 3424.82, "Saude": 1817.97, "Educacao": 1614.18, "Transporte": 1833.37, "Lazer": 1357.63, "Servicos_Outros": 917.13}}, {"ano_passado": 2019, "valor_equivalente_brl": 17685.1, "valor_equivalente_usd": 4482.8, "dolar_no_ano": 3.9451, "fator_inflacao_pessoal": 1.6963, "inflacao_pessoal_ate_atual_pct": 69.63, "selic_ate_atual_pct": 95.26, "por_categoria": {"Moradia": 5913.75, "Alimentacao": 3642.77, "Saude": 1956.98, "Educacao": 1874.81, "Transporte": 1899.06, "Lazer": 1441.11, "Servicos_Outros": 956.62}}, {"ano_passado": 2020, "valor_equivalente_brl": 19879.19, "valor_equivalente_usd": 3855.69, "dolar_no_ano": 5.1558, "fator_inflacao_pessoal": 1.5091, "inflacao_pessoal_ate_atual_pct": 50.91, "selic_ate_atual_pct": 90.03, "por_categoria": {"Moradia": 6906.77, "Alimentacao": 4156.9, "Saude": 2196.51, "Educacao": 2169.66, "Transporte": 1918.65, "Lazer": 1530.87, "Servicos_Outros": 999.83}}, {"ano_passado": 2021, "valor_equivalente_brl": 22492.0, "valor_equivalente_usd": 4169.05, "dolar_no_ano": 5.395, "fator_inflacao_pessoal": 1.3338, "inflacao_pessoal_ate_atual_pct": 33.38, "selic_ate_atual_pct": 81.96, "por_categoria": {"Moradia": 7972.77, "Alimentacao": 4486.7, "Saude": 2497.99, "Educacao": 2459.59, "Transporte": 2322.37, "Lazer": 1652.15, "Servicos_Outros": 1100.42}}, {"ano_passado": 2022, "valor_equivalente_brl": 24053.28, "valor_equivalente_usd": 4657.16, "dolar_no_ano": 5.1648, "fator_inflacao_pessoal": 1.2472, "inflacao_pessoal_ate_atual_pct": 24.72, "selic_ate_atual_pct": 61.91, "por_categoria": {"Moradia": 8415.53, "Alimentacao": 5008.68, "Saude": 2731.47, "Educacao": 2679.93, "Transporte": 2292.09, "Lazer": 1761.5, "Servicos_Outros": 1164.08}}, {"ano_passado": 2023, "valor_equivalente_brl": 25136.44, "valor_equivalente_usd": 5032.32, "dolar_no_ano": 4.995, "fator_inflacao_pessoal": 1.1935, "inflacao_pessoal_ate_atual_pct": 19.35, "selic_ate_atual_pct": 43.25, "por_categoria": {"Moradia": 8339.37, "Alimentacao": 5059.91, "Saude": 3102.31, "Educacao": 3089.36, "Transporte": 2455.79, "Lazer": 1871.84, "Servicos_Outros": 1217.88}}, {"ano_passado": 2024, "valor_equivalente_brl": 26984.1, "valor_equivalente_usd": 5006.79, "dolar_no_ano": 5.3895, "fator_inflacao_pessoal": 1.1118, "inflacao_pessoal_ate_atual_pct": 11.18, "selic_ate_atual_pct": 29.19, "por_categoria": {"Moradia": 8840.69, "Alimentacao": 5449.51, "Saude": 3365.71, "Educacao": 3524.32, "Transporte": 2536.66, "Lazer": 1990.49, "Servicos_Outros": 1276.71}}, {"ano_passado": 2025, "valor_equivalente_brl": 28154.24, "valor_equivalente_usd": 5038.43, "dolar_no_ano": 5.5879, "fator_inflacao_pessoal": 1.0656, "inflacao_pessoal_ate_atual_pct": 6.56, "selic_ate_atual_pct": 12.99, "por_categoria": {"Moradia": 8891.31, "Alimentacao": 5609.88, "Saude": 3808.77, "Educacao": 3784.85, "Transporte": 2614.78, "Lazer": 2113.49, "Servicos_Outros": 1331.16}}], "projecao_futura": [{"ano": 2027, "total_nominal_brl": 31840.98, "total_real_base_atual_brl": 30270.4, "total_usd": 5789.27, "ipca_anual_pct": 5.19, "dolar_projetado": 5.5, "por_categoria": {"Moradia": 9907.95, "Alimentacao": 6206.12, "Saude": 4523.89, "Educacao": 4442.11, "Transporte": 2892.68, "Lazer": 2395.59, "Servicos_Outros": 1472.64}, "eventos_demograficos": []}, {"ano": 2028, "total_nominal_brl": 34410.54, "total_real_base_atual_brl": 31455.02, "total_usd": 6242.84, "ipca_anual_pct": 4.0, "dolar_projetado": 5.512, "por_categoria": {"Moradia": 10304.27, "Alimentacao": 6454.37, "Saude": 5223.51, "Educacao": 5345.84, "Transporte": 3008.39, "Lazer": 2542.62, "Servicos_Outros": 1531.54}, "eventos_demograficos": [{"ano": 2028, "tipo": "ANS_FAIXA_ETARIA", "membro": "Titular", "idade": 44, "descricao": "Titular (44a): faixa ANS 39-43 -> 44-48 (+21.4%)"}, {"ano": 2028, "tipo": "CICLO_ESCOLAR", "membro": "Filho 1", "idade": 15, "descricao": "Filho 1 (15a): Fundamental II -> Ensino Medio (+13.3% no ciclo)"}, {"ano": 2028, "tipo": "CICLO_ESCOLAR", "membro": "Filho 2", "idade": 11, "descricao": "Filho 2 (11a): Fundamental I -> Fundamental II (+11.3% no ciclo)"}]}, {"ano": 2029, "total_nominal_brl": 36207.8, "total_real_base_atual_brl": 31824.91, "total_usd": 6523.93, "ipca_anual_pct": 4.0, "dolar_projetado": 5.55, "por_categoria": {"Moradia": 10712.19, "Alimentacao": 6712.54, "Saude": 5635.96, "Educacao": 5726.47, "Transporte": 3128.73, "Lazer": 2699.11, "Servicos_Outros": 1592.81}, "eventos_demograficos": []}, {"ano": 2030, "total_nominal_brl": 38502.87, "total_real_base_atual_brl": 32564.03, "total_usd": 6875.51, "ipca_anual_pct": 3.93, "dolar_projetado": 5.6, "por_categoria": {"Moradia": 11138.16, "Alimentacao": 6976.01, "Saude": 6486.94, "Educacao": 6129.77, "Transporte": 3251.53, "Lazer": 2865.13, "Servicos_Outros": 1655.32}, "eventos_demograficos": [{"ano": 2030, "tipo": "ANS_FAIXA_ETARIA", "membro": "Conjuge", "idade": 44, "descricao": "Conjuge (44a): faixa ANS 39-43 -> 44-48 (+21.4%)"}]}, {"ano": 2031, "total_nominal_brl": 41255.42, "total_real_base_atual_brl": 33574.22, "total_usd": 7367.04, "ipca_anual_pct": 3.93, "dolar_projetado": 5.6, "por_categoria": {"Moradia": 11581.07, "Alimentacao": 7249.82, "Saude": 7000.69, "Educacao": 7282.51, "Transporte": 3379.15, "Lazer": 3041.88, "Servicos_Outros": 1720.3}, "eventos_demograficos": [{"ano": 2031, "tipo": "CICLO_ESCOLAR", "membro": "Filho 1", "idade": 18, "descricao": "Filho 1 (18a): Ensino Medio -> Graduacao (+20.7% no ciclo)"}]}, {"ano": 2032, "total_nominal_brl": 43991.7, "total_real_base_atual_brl": 34448.93, "total_usd": 7855.66, "ipca_anual_pct": 3.93, "dolar_projetado": 5.6, "por_categoria": {"Moradia": 12041.6, "Alimentacao": 7534.37, "Saude": 7653.31, "Educacao": 8232.77, "Transporte": 3511.78, "Lazer": 3230.06, "Servicos_Outros": 1787.82}, "eventos_demograficos": [{"ano": 2032, "tipo": "ANS_FAIXA_ETARIA", "membro": "Filho 1", "idade": 19, "descricao": "Filho 1 (19a): faixa ANS 0-18 -> 19-23 (+18.0%)"}, {"ano": 2032, "tipo": "CICLO_ESCOLAR", "membro": "Filho 2", "idade": 15, "descricao": "Filho 2 (15a): Fundamental II -> Ensino Medio (+13.3% no ciclo)"}]}, {"ano": 2033, "total_nominal_brl": 47063.1, "total_real_base_atual_brl": 35462.18, "total_usd": 8404.12, "ipca_anual_pct": 3.93, "dolar_projetado": 5.6, "por_categoria": {"Moradia": 12520.44, "Alimentacao": 7830.1, "Saude": 8961.95, "Educacao": 8812.58, "Transporte": 3649.62, "Lazer": 3430.43, "Servicos_Outros": 1857.99}, "eventos_demograficos": [{"ano": 2033, "tipo": "ANS_FAIXA_ETARIA", "membro": "Titular", "idade": 49, "descricao": "Titular (49a): faixa ANS 44-48 -> 49-53 (+23.5%)"}]}, {"ano": 2034, "total_nominal_brl": 49639.74, "total_real_base_atual_brl": 35991.04, "total_usd": 8864.24, "ipca_anual_pct": 3.93, "dolar_projetado": 5.6, "por_categoria": {"Moradia": 13018.32, "Alimentacao": 8137.43, "Saude": 9683.17, "Educacao": 9433.23, "Transporte": 3792.87, "Lazer": 3643.81, "Servicos_Outros": 1930.91}, "eventos_demograficos": []}, {"ano": 2035, "total_nominal_brl": 54144.42, "total_real_base_atual_brl": 37774.48, "total_usd": 9668.65, "ipca_anual_pct": 3.93, "dolar_projetado": 5.6, "por_categoria": {"Moradia": 13536.0, "Alimentacao": 8456.82, "Saude": 11287.85, "Educacao": 11044.24, "Transporte": 3941.74, "Lazer": 3871.07, "Servicos_Outros": 2006.7}, "eventos_demograficos": [{"ano": 2035, "tipo": "ANS_FAIXA_ETARIA", "membro": "Conjuge", "idade": 49, "descricao": "Conjuge (49a): faixa ANS 44-48 -> 49-53 (+23.5%)"}, {"ano": 2035, "tipo": "CICLO_ESCOLAR", "membro": "Filho 2", "idade": 18, "descricao": "Filho 2 (18a): Ensino Medio -> Graduacao (+20.7% no ciclo)"}]}, {"ano": 2036, "total_nominal_brl": 51408.39, "total_real_base_atual_brl": 34511.1, "total_usd": 9180.07, "ipca_anual_pct": 3.93, "dolar_projetado": 5.6, "por_categoria": {"Moradia": 14074.27, "Alimentacao": 8788.75, "Saude": 12339.29, "Educacao": 5911.03, "Transporte": 4096.45, "Lazer": 4113.14, "Servicos_Outros": 2085.47}, "eventos_demograficos": [{"ano": 2036, "tipo": "CICLO_ESCOLAR", "membro": "Filho 1", "idade": 23, "descricao": "Filho 1 (23a): Graduacao -> Formado (Encerrado) (encerramento da mensalidade)"}, {"ano": 2036, "tipo": "ANS_FAIXA_ETARIA", "membro": "Filho 2", "idade": 19, "descricao": "Filho 2 (19a): faixa ANS 0-18 -> 19-23 (+18.0%)"}]}], "perfil_familiar": {"ano_referencia": 2026, "spread_saude_aa_pct": 4.5, "spread_educacao_aa_pct": 3.0, "aplicar_faixa_etaria_ans": true, "aplicar_ciclo_escolar": true, "membros": [{"nome": "Titular", "papel": "titular", "idade_atual": 42, "peso_plano_saude": 1.0, "em_idade_escolar": false}, {"nome": "Conjuge", "papel": "conjuge", "idade_atual": 40, "peso_plano_saude": 1.0, "em_idade_escolar": false}, {"nome": "Filho 1", "papel": "filho", "idade_atual": 13, "peso_plano_saude": 0.5, "em_idade_escolar": true}, {"nome": "Filho 2", "papel": "filho", "idade_atual": 9, "peso_plano_saude": 0.5, "em_idade_escolar": true}], "faixas_ans": [{"faixa": "0-18", "min": 0, "max": 18, "fator": 1.0}, {"faixa": "19-23", "min": 19, "max": 23, "fator": 1.18}, {"faixa": "24-28", "min": 24, "max": 28, "fator": 1.36}, {"faixa": "29-33", "min": 29, "max": 33, "fator": 1.56}, {"faixa": "34-38", "min": 34, "max": 38, "fator": 1.8}, {"faixa": "39-43", "min": 39, "max": 43, "fator": 2.1}, {"faixa": "44-48", "min": 44, "max": 48, "fator": 2.55}, {"faixa": "49-53", "min": 49, "max": 53, "fator": 3.15}, {"faixa": "54-58", "min": 54, "max": 58, "fator": 3.95}, {"faixa": "59+", "min": 59, "max": 200, "fator": 5.8}], "ciclos_escolares": [{"ciclo": "Creche", "min": 0, "max": 2, "fator": 0.85}, {"ciclo": "Educacao Infantil", "min": 3, "max": 5, "fator": 1.0}, {"ciclo": "Fundamental I", "min": 6, "max": 10, "fator": 1.15}, {"ciclo": "Fundamental II", "min": 11, "max": 14, "fator": 1.28}, {"ciclo": "Ensino Medio", "min": 15, "max": 17, "fator": 1.45}, {"ciclo": "Graduacao", "min": 18, "max": 22, "fator": 1.75}, {"ciclo": "Formado (Encerrado)", "min": 23, "max": 200, "fator": 0.0}]}, "series_bcb": {"ultima_atualizacao_iso": "2026-12-07T11:18:00+00:00", "fonte": "Banco Central do Brasil (SGS + Olinda/Focus)", "metadados_series": {"IPCA_GERAL": {"codigo_sgs": 433, "descricao": "IPCA Geral (IBGE - mensal %)", "tipo": "percentual_mensal"}, "IGPM": {"codigo_sgs": 189, "descricao": "IGP-M (FGV - mensal %)", "tipo": "percentual_mensal"}, "SELIC": {"codigo_sgs": 4390, "descricao": "Taxa Selic acumulada no mes (%)", "tipo": "percentual_mensal"}, "IPCA_ALIM": {"codigo_sgs": 1635, "descricao": "IPCA - Alimentacao e Bebidas (mensal %)", "tipo": "percentual_mensal"}, "IPCA_HAB": {"codigo_sgs": 1636, "descricao": "IPCA - Habitacao (mensal %)", "tipo": "percentual_mensal"}, "IPCA_TRANSP": {"codigo_sgs": 1639, "descricao": "IPCA - Transportes (mensal %)", "tipo": "percentual_mensal"}, "IPCA_SAUDE": {"codigo_sgs": 1641, "descricao": "IPCA - Saude e Cuidados Pessoais (mensal %)", "tipo": "percentual_mensal"}, "IPCA_DESP_PESS": {"codigo_sgs": 1642, "descricao": "IPCA - Despesas Pessoais (mensal %)", "tipo": "percentual_mensal"}, "IPCA_EDUC": {"codigo_sgs": 1643, "descricao": "IPCA - Educacao (mensal %)", "tipo": "percentual_mensal"}, "DOLAR_PTAX": {"codigo_sgs": 3698, "descricao": "Dolar Comercial PTAX Venda - Media Mensal (R$/US$)", "tipo": "cotacao_media_mensal"}}, "series_anuais": {"IPCA_GERAL": {"2000": {"fator_anual": "1.059743", "taxa_anual_pct": "5.9743", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.076733", "taxa_anual_pct": "7.6733", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.125303", "taxa_anual_pct": "12.5303", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.092999", "taxa_anual_pct": "9.2999", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.076006", "taxa_anual_pct": "7.6006", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.056897", "taxa_anual_pct": "5.6897", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.031418", "taxa_anual_pct": "3.1418", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.044573", "taxa_anual_pct": "4.4573", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.059023", "taxa_anual_pct": "5.9023", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.043120", "taxa_anual_pct": "4.3120", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.059091", "taxa_anual_pct": "5.9091", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.065031", "taxa_anual_pct": "6.5031", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.058386", "taxa_anual_pct": "5.8386", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.059108", "taxa_anual_pct": "5.9108", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.064076", "taxa_anual_pct": "6.4076", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.106735", "taxa_anual_pct": "10.6735", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.062881", "taxa_anual_pct": "6.2881", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "1.029473", "taxa_anual_pct": "2.9473", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.037455", "taxa_anual_pct": "3.7455", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.043060", "taxa_anual_pct": "4.3060", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.045173", "taxa_anual_pct": "4.5173", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.100611", "taxa_anual_pct": "10.0611", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.057848", "taxa_anual_pct": "5.7848", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.046211", "taxa_anual_pct": "4.6211", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.048313", "taxa_anual_pct": "4.8313", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.042644", "taxa_anual_pct": "4.2644", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.040968", "taxa_anual_pct": "4.0968", "meses_disponiveis": 10, "origem": "BCB_SGS"}}, "IGPM": {"2000": {"fator_anual": "1.099518", "taxa_anual_pct": "9.9518", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.103723", "taxa_anual_pct": "10.3723", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.253039", "taxa_anual_pct": "25.3039", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.086914", "taxa_anual_pct": "8.6914", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.124200", "taxa_anual_pct": "12.4200", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.012008", "taxa_anual_pct": "1.2008", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.038476", "taxa_anual_pct": "3.8476", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.077463", "taxa_anual_pct": "7.7463", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.098054", "taxa_anual_pct": "9.8054", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "0.982877", "taxa_anual_pct": "-1.7123", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.113220", "taxa_anual_pct": "11.3220", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.050977", "taxa_anual_pct": "5.0977", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.078119", "taxa_anual_pct": "7.8119", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.055257", "taxa_anual_pct": "5.5257", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.036749", "taxa_anual_pct": "3.6749", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.105443", "taxa_anual_pct": "10.5443", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.071907", "taxa_anual_pct": "7.1907", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "0.994674", "taxa_anual_pct": "-0.5326", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.075521", "taxa_anual_pct": "7.5521", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.073179", "taxa_anual_pct": "7.3179", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.231391", "taxa_anual_pct": "23.1391", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.177925", "taxa_anual_pct": "17.7925", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.054584", "taxa_anual_pct": "5.4584", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "0.968217", "taxa_anual_pct": "-3.1783", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.065362", "taxa_anual_pct": "6.5362", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "0.989578", "taxa_anual_pct": "-1.0422", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.062753", "taxa_anual_pct": "6.2753", "meses_disponiveis": 11, "origem": "BCB_SGS"}}, "SELIC": {"2000": {"fator_anual": "1.174464", "taxa_anual_pct": "17.4464", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.173181", "taxa_anual_pct": "17.3181", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.191607", "taxa_anual_pct": "19.1607", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.233343", "taxa_anual_pct": "23.3343", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.162354", "taxa_anual_pct": "16.2354", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.190437", "taxa_anual_pct": "19.0437", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.150807", "taxa_anual_pct": "15.0807", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.118481", "taxa_anual_pct": "11.8481", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.124810", "taxa_anual_pct": "12.4810", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.099239", "taxa_anual_pct": "9.9239", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.097825", "taxa_anual_pct": "9.7825", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.116158", "taxa_anual_pct": "11.6158", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.084823", "taxa_anual_pct": "8.4823", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.082134", "taxa_anual_pct": "8.2134", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.109101", "taxa_anual_pct": "10.9101", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.132858", "taxa_anual_pct": "13.2858", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.140284", "taxa_anual_pct": "14.0284", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "1.099556", "taxa_anual_pct": "9.9556", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.064215", "taxa_anual_pct": "6.4215", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.059459", "taxa_anual_pct": "5.9459", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.027538", "taxa_anual_pct": "2.7538", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.044357", "taxa_anual_pct": "4.4357", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.123805", "taxa_anual_pct": "12.3805", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.130282", "taxa_anual_pct": "13.0282", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.108881", "taxa_anual_pct": "10.8881", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.143328", "taxa_anual_pct": "14.3328", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.129908", "taxa_anual_pct": "12.9908", "meses_disponiveis": 12, "origem": "BCB_SGS"}}, "IPCA_ALIM": {"2000": {"fator_anual": "1.032029", "taxa_anual_pct": "3.2029", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.096260", "taxa_anual_pct": "9.6260", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.194619", "taxa_anual_pct": "19.4619", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.074772", "taxa_anual_pct": "7.4772", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.038662", "taxa_anual_pct": "3.8662", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.019867", "taxa_anual_pct": "1.9867", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.012344", "taxa_anual_pct": "1.2344", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.107707", "taxa_anual_pct": "10.7707", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.111188", "taxa_anual_pct": "11.1188", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.031700", "taxa_anual_pct": "3.1700", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.103876", "taxa_anual_pct": "10.3876", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.071932", "taxa_anual_pct": "7.1932", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.098628", "taxa_anual_pct": "9.8628", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.084773", "taxa_anual_pct": "8.4773", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.080311", "taxa_anual_pct": "8.0311", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.120081", "taxa_anual_pct": "12.0081", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.086107", "taxa_anual_pct": "8.6107", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "0.981320", "taxa_anual_pct": "-1.8680", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.040308", "taxa_anual_pct": "4.0308", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.063641", "taxa_anual_pct": "6.3641", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.141135", "taxa_anual_pct": "14.1135", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.079339", "taxa_anual_pct": "7.9339", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.116340", "taxa_anual_pct": "11.6340", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.010227", "taxa_anual_pct": "1.0227", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.076998", "taxa_anual_pct": "7.6998", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.029429", "taxa_anual_pct": "2.9429", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.054406", "taxa_anual_pct": "5.4406", "meses_disponiveis": 10, "origem": "BCB_SGS"}}, "IPCA_HAB": {"2000": {"fator_anual": "1.044691", "taxa_anual_pct": "4.4691", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.094009", "taxa_anual_pct": "9.4009", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.129894", "taxa_anual_pct": "12.9894", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.123070", "taxa_anual_pct": "12.3070", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.071368", "taxa_anual_pct": "7.1368", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.064399", "taxa_anual_pct": "6.4399", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.030696", "taxa_anual_pct": "3.0696", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.017583", "taxa_anual_pct": "1.7583", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.050928", "taxa_anual_pct": "5.0928", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.056780", "taxa_anual_pct": "5.6780", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.049783", "taxa_anual_pct": "4.9783", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.067478", "taxa_anual_pct": "6.7478", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.068120", "taxa_anual_pct": "6.8120", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.034098", "taxa_anual_pct": "3.4098", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.088036", "taxa_anual_pct": "8.8036", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.183365", "taxa_anual_pct": "18.3365", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.028397", "taxa_anual_pct": "2.8397", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "1.062777", "taxa_anual_pct": "6.2777", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.047242", "taxa_anual_pct": "4.7242", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.038956", "taxa_anual_pct": "3.8956", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.052749", "taxa_anual_pct": "5.2749", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.130470", "taxa_anual_pct": "13.0470", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.000804", "taxa_anual_pct": "0.0804", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.050690", "taxa_anual_pct": "5.0690", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.030784", "taxa_anual_pct": "3.0784", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.068011", "taxa_anual_pct": "6.8011", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.038189", "taxa_anual_pct": "3.8189", "meses_disponiveis": 10, "origem": "BCB_SGS"}}, "IPCA_TRANSP": {"2000": {"fator_anual": "1.120796", "taxa_anual_pct": "12.0796", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.079971", "taxa_anual_pct": "7.9971", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.099620", "taxa_anual_pct": "9.9620", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.072803", "taxa_anual_pct": "7.2803", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.109981", "taxa_anual_pct": "10.9981", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.080692", "taxa_anual_pct": "8.0692", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.030211", "taxa_anual_pct": "3.0211", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.020842", "taxa_anual_pct": "2.0842", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.023221", "taxa_anual_pct": "2.3221", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.023696", "taxa_anual_pct": "2.3696", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.024121", "taxa_anual_pct": "2.4121", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.060408", "taxa_anual_pct": "6.0408", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.004638", "taxa_anual_pct": "0.4638", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.032956", "taxa_anual_pct": "3.2956", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.037588", "taxa_anual_pct": "3.7588", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.101674", "taxa_anual_pct": "10.1674", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.042361", "taxa_anual_pct": "4.2361", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "1.040972", "taxa_anual_pct": "4.0972", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.042025", "taxa_anual_pct": "4.2025", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.035828", "taxa_anual_pct": "3.5828", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.010319", "taxa_anual_pct": "1.0319", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.210419", "taxa_anual_pct": "21.0419", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "0.986961", "taxa_anual_pct": "-1.3039", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.071418", "taxa_anual_pct": "7.1418", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.032932", "taxa_anual_pct": "3.2932", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.030794", "taxa_anual_pct": "3.0794", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.022362", "taxa_anual_pct": "2.2362", "meses_disponiveis": 10, "origem": "BCB_SGS"}}, "IPCA_SAUDE": {"2000": {"fator_anual": "1.026458", "taxa_anual_pct": "2.6458", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.041989", "taxa_anual_pct": "4.1989", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.101911", "taxa_anual_pct": "10.1911", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.100411", "taxa_anual_pct": "10.0411", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.068664", "taxa_anual_pct": "6.8664", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.062008", "taxa_anual_pct": "6.2008", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.060148", "taxa_anual_pct": "6.0148", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.044679", "taxa_anual_pct": "4.4679", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.057235", "taxa_anual_pct": "5.7235", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.053745", "taxa_anual_pct": "5.3745", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.050616", "taxa_anual_pct": "5.0616", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.063349", "taxa_anual_pct": "6.3349", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.059439", "taxa_anual_pct": "5.9439", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.069472", "taxa_anual_pct": "6.9472", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.069704", "taxa_anual_pct": "6.9704", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.092028", "taxa_anual_pct": "9.2028", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.110454", "taxa_anual_pct": "11.0454", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "1.065148", "taxa_anual_pct": "6.5148", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.039517", "taxa_anual_pct": "3.9517", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.054100", "taxa_anual_pct": "5.4100", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.015013", "taxa_anual_pct": "1.5013", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.036949", "taxa_anual_pct": "3.6949", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.114221", "taxa_anual_pct": "11.4221", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.065774", "taxa_anual_pct": "6.5774", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.060881", "taxa_anual_pct": "6.0881", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.055931", "taxa_anual_pct": "5.5931", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.048991", "taxa_anual_pct": "4.8991", "meses_disponiveis": 10, "origem": "BCB_SGS"}}, "IPCA_DESP_PESS": {"2000": {"fator_anual": "1.056492", "taxa_anual_pct": "5.6492", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.069178", "taxa_anual_pct": "6.9178", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.083656", "taxa_anual_pct": "8.3656", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.095793", "taxa_anual_pct": "9.5793", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.068517", "taxa_anual_pct": "6.8517", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.069828", "taxa_anual_pct": "6.9828", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.072564", "taxa_anual_pct": "7.2564", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.065353", "taxa_anual_pct": "6.5353", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.073537", "taxa_anual_pct": "7.3537", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.080323", "taxa_anual_pct": "8.0323", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.073656", "taxa_anual_pct": "7.3656", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.086181", "taxa_anual_pct": "8.6181", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.101563", "taxa_anual_pct": "10.1563", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.083987", "taxa_anual_pct": "8.3987", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.083059", "taxa_anual_pct": "8.3059", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.095102", "taxa_anual_pct": "9.5102", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.080097", "taxa_anual_pct": "8.0097", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "1.043848", "taxa_anual_pct": "4.3848", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.029895", "taxa_anual_pct": "2.9895", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.046697", "taxa_anual_pct": "4.6697", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.010213", "taxa_anual_pct": "1.0213", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.047366", "taxa_anual_pct": "4.7366", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.077814", "taxa_anual_pct": "7.7814", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.054292", "taxa_anual_pct": "5.4292", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.051258", "taxa_anual_pct": "5.1258", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.058595", "taxa_anual_pct": "5.8595", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.046291", "taxa_anual_pct": "4.6291", "meses_disponiveis": 10, "origem": "BCB_SGS"}}, "IPCA_EDUC": {"2000": {"fator_anual": "1.047744", "taxa_anual_pct": "4.7744", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"fator_anual": "1.073190", "taxa_anual_pct": "7.3190", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"fator_anual": "1.084328", "taxa_anual_pct": "8.4328", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"fator_anual": "1.102426", "taxa_anual_pct": "10.2426", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"fator_anual": "1.104253", "taxa_anual_pct": "10.4253", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"fator_anual": "1.071678", "taxa_anual_pct": "7.1678", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"fator_anual": "1.062365", "taxa_anual_pct": "6.2365", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"fator_anual": "1.041643", "taxa_anual_pct": "4.1643", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"fator_anual": "1.045815", "taxa_anual_pct": "4.5815", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"fator_anual": "1.061145", "taxa_anual_pct": "6.1145", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"fator_anual": "1.062129", "taxa_anual_pct": "6.2129", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"fator_anual": "1.080595", "taxa_anual_pct": "8.0595", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"fator_anual": "1.077926", "taxa_anual_pct": "7.7926", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"fator_anual": "1.079226", "taxa_anual_pct": "7.9226", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"fator_anual": "1.084524", "taxa_anual_pct": "8.4524", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"fator_anual": "1.092487", "taxa_anual_pct": "9.2487", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"fator_anual": "1.088658", "taxa_anual_pct": "8.8658", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"fator_anual": "1.070812", "taxa_anual_pct": "7.0812", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"fator_anual": "1.053109", "taxa_anual_pct": "5.3109", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"fator_anual": "1.047577", "taxa_anual_pct": "4.7577", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"fator_anual": "1.011348", "taxa_anual_pct": "1.1348", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"fator_anual": "1.028269", "taxa_anual_pct": "2.8269", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"fator_anual": "1.074930", "taxa_anual_pct": "7.4930", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"fator_anual": "1.082498", "taxa_anual_pct": "8.2498", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"fator_anual": "1.067121", "taxa_anual_pct": "6.7121", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"fator_anual": "1.062257", "taxa_anual_pct": "6.2257", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"fator_anual": "1.058737", "taxa_anual_pct": "5.8737", "meses_disponiveis": 10, "origem": "BCB_SGS"}}, "DOLAR_PTAX": {"2000": {"valor_medio": "1.8302", "valor_fim_ano": "1.9633", "fator_anual": "1.000000", "taxa_anual_pct": "0.0000", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2001": {"valor_medio": "2.3504", "valor_fim_ano": "2.3627", "fator_anual": "1.284244", "taxa_anual_pct": "28.4244", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2002": {"valor_medio": "2.9212", "valor_fim_ano": "3.6259", "fator_anual": "1.242813", "taxa_anual_pct": "24.2813", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2003": {"valor_medio": "3.0783", "valor_fim_ano": "2.9253", "fator_anual": "1.053792", "taxa_anual_pct": "5.3792", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2004": {"valor_medio": "2.9259", "valor_fim_ano": "2.7182", "fator_anual": "0.950503", "taxa_anual_pct": "-4.9497", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2005": {"valor_medio": "2.4352", "valor_fim_ano": "2.2855", "fator_anual": "0.832283", "taxa_anual_pct": "-16.7717", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2006": {"valor_medio": "2.1761", "valor_fim_ano": "2.1499", "fator_anual": "0.893615", "taxa_anual_pct": "-10.6385", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2007": {"valor_medio": "1.9479", "valor_fim_ano": "1.7860", "fator_anual": "0.895104", "taxa_anual_pct": "-10.4896", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2008": {"valor_medio": "1.8346", "valor_fim_ano": "2.3944", "fator_anual": "0.941838", "taxa_anual_pct": "-5.8162", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2009": {"valor_medio": "1.9976", "valor_fim_ano": "1.7503", "fator_anual": "1.088858", "taxa_anual_pct": "8.8858", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2010": {"valor_medio": "1.7601", "valor_fim_ano": "1.6934", "fator_anual": "0.881131", "taxa_anual_pct": "-11.8869", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2011": {"valor_medio": "1.6750", "valor_fim_ano": "1.8369", "fator_anual": "0.951614", "taxa_anual_pct": "-4.8386", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2012": {"valor_medio": "1.9546", "valor_fim_ano": "2.0778", "fator_anual": "1.166939", "taxa_anual_pct": "16.6939", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2013": {"valor_medio": "2.1576", "valor_fim_ano": "2.3455", "fator_anual": "1.103884", "taxa_anual_pct": "10.3884", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2014": {"valor_medio": "2.3536", "valor_fim_ano": "2.6394", "fator_anual": "1.090809", "taxa_anual_pct": "9.0809", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2015": {"valor_medio": "3.3315", "valor_fim_ano": "3.8711", "fator_anual": "1.415525", "taxa_anual_pct": "41.5525", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2016": {"valor_medio": "3.4901", "valor_fim_ano": "3.3523", "fator_anual": "1.047601", "taxa_anual_pct": "4.7601", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2017": {"valor_medio": "3.1920", "valor_fim_ano": "3.2919", "fator_anual": "0.914585", "taxa_anual_pct": "-8.5415", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2018": {"valor_medio": "3.6545", "valor_fim_ano": "3.8851", "fator_anual": "1.144875", "taxa_anual_pct": "14.4875", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2019": {"valor_medio": "3.9451", "valor_fim_ano": "4.1096", "fator_anual": "1.079529", "taxa_anual_pct": "7.9529", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2020": {"valor_medio": "5.1558", "valor_fim_ano": "5.1456", "fator_anual": "1.306903", "taxa_anual_pct": "30.6903", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2021": {"valor_medio": "5.3950", "valor_fim_ano": "5.6514", "fator_anual": "1.046391", "taxa_anual_pct": "4.6391", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2022": {"valor_medio": "5.1648", "valor_fim_ano": "5.2424", "fator_anual": "0.957320", "taxa_anual_pct": "-4.2680", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2023": {"valor_medio": "4.9950", "valor_fim_ano": "4.8972", "fator_anual": "0.967123", "taxa_anual_pct": "-3.2877", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2024": {"valor_medio": "5.3895", "valor_fim_ano": "6.0970", "fator_anual": "1.078993", "taxa_anual_pct": "7.8993", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2025": {"valor_medio": "5.5879", "valor_fim_ano": "5.4531", "fator_anual": "1.036804", "taxa_anual_pct": "3.6804", "meses_disponiveis": 12, "origem": "BCB_SGS"}, "2026": {"valor_medio": "5.1928", "valor_fim_ano": "5.6645", "fator_anual": "0.929287", "taxa_anual_pct": "-7.0713", "meses_disponiveis": 11, "origem": "BCB_SGS"}}}, "focus": {"data_publicacao": "2026-11-27", "indicadores": {"IPCA_GERAL": {"2026": {"mediana": "5.1715", "data_focus": "2026-11-27"}, "2027": {"mediana": "5.1885", "data_focus": "2026-11-27"}, "2028": {"mediana": "4.0000", "data_focus": "2026-11-27"}, "2029": {"mediana": "4.0000", "data_focus": "2026-11-27"}, "2030": {"mediana": "3.9250", "data_focus": "2026-11-27"}}, "IGPM": {"2026": {"mediana": "6.7960", "data_focus": "2026-11-27"}, "2027": {"mediana": "4.6906", "data_focus": "2026-11-27"}, "2028": {"mediana": "4.0000", "data_focus": "2026-11-27"}, "2029": {"mediana": "3.9400", "data_focus": "2026-11-27"}, "2030": {"mediana": "4.0000", "data_focus": "2026-11-27"}}, "DOLAR_PTAX": {"2026": {"mediana": "5.6000", "data_focus": "2026-11-27"}, "2027": {"mediana": "5.5000", "data_focus": "2026-11-27"}, "2028": {"mediana": "5.5120", "data_focus": "2026-11-27"}, "2029": {"mediana": "5.5500", "data_focus": "2026-11-27"}, "2030": {"mediana": "5.6000", "data_focus": "2026-11-27"}}, "SELIC": {"2026": {"mediana": "13.7500", "data_focus": "2026-11-27"}, "2027": {"mediana": "13.0000", "data_focus": "2026-11-27"}, "2028": {"mediana": "11.2500", "data_focus": "2026-11-27"}, "2029": {"mediana": "10.7500", "data_focus": "2026-11-27"}, "2030": {"mediana": "10.2500", "data_focus": "2026-11-27"}}}}}}</script>
+  <script>
+    const DADOS_ORIGINAIS = JSON.parse(document.getElementById("dados-relatorio").textContent);
+    const SERIES_BCB = DADOS_ORIGINAIS.series_bcb || null;
+    const PERFIL_INICIAL = DADOS_ORIGINAIS.perfil_familiar || {
+      ano_referencia: DADOS_ORIGINAIS.metadados.ano_atual,
+      spread_saude_aa_pct: 4.5,
+      spread_educacao_aa_pct: 3.0,
+      aplicar_faixa_etaria_ans: true,
+      aplicar_ciclo_escolar: true,
+      membros: [],
+      faixas_ans: [
+        { faixa: "0-18", min: 0, max: 18, fator: 1.0 },
+        { faixa: "19-23", min: 19, max: 23, fator: 1.18 },
+        { faixa: "24-28", min: 24, max: 28, fator: 1.36 },
+        { faixa: "29-33", min: 29, max: 33, fator: 1.56 },
+        { faixa: "34-38", min: 34, max: 38, fator: 1.8 },
+        { faixa: "39-43", min: 39, max: 43, fator: 2.1 },
+        { faixa: "44-48", min: 44, max: 48, fator: 2.55 },
+        { faixa: "49-53", min: 49, max: 53, fator: 3.15 },
+        { faixa: "54-58", min: 54, max: 58, fator: 3.95 },
+        { faixa: "59+", min: 59, max: 200, fator: 5.8 },
+      ],
+      ciclos_escolares: [
+        { ciclo: "Creche", min: 0, max: 2, fator: 0.85 },
+        { ciclo: "Educacao Infantil", min: 3, max: 5, fator: 1.0 },
+        { ciclo: "Fundamental I", min: 6, max: 10, fator: 1.15 },
+        { ciclo: "Fundamental II", min: 11, max: 14, fator: 1.28 },
+        { ciclo: "Ensino Medio", min: 15, max: 17, fator: 1.45 },
+        { ciclo: "Graduacao", min: 18, max: 22, fator: 1.75 },
+        { ciclo: "Formado (Encerrado)", min: 23, max: 200, fator: 0.0 },
+      ],
+    };
+
+    const ANO_ATUAL = DADOS_ORIGINAIS.metadados.ano_atual;
+    const ANO_BASE_ORIGINAL = DADOS_ORIGINAIS.metadados.ano_base;
+
+    const fmtBRL = (v) =>
+      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+    const fmtUSD = (v) =>
+      new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(v);
+    const fmtSignedBRL = (v) => (v > 0 ? "+" : "") + fmtBRL(v);
+    const fmtPct = (v) =>
+      (v > 0 ? "+" : "") +
+      new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) +
+      "%";
+
+    const CAT_COLORS = {
+      Moradia: "#2563eb",
+      Alimentacao: "#f59e0b",
+      Saude: "#dc2626",
+      Educacao: "#7c3aed",
+      Transporte: "#0ea5e9",
+      Lazer: "#10b981",
+      Servicos_Outros: "#64748b",
+    };
+
+    const LABELS_INDEXADOR = {
+      IPCA_GERAL: "IPCA Geral",
+      IGPM: "IGP-M",
+      IPCA_ALIM: "IPCA Alimentacao",
+      IPCA_HAB: "IPCA Habitacao",
+      IPCA_TRANSP: "IPCA Transportes",
+      IPCA_SAUDE: "IPCA Saude",
+      IPCA_DESP_PESS: "IPCA Desp. Pessoais",
+      IPCA_EDUC: "IPCA Educacao",
+      ANS_SAUDE: "Saude (IPCA + Spread + ANS)",
+      EDUCACAO: "Educacao (IPCA + Spread + Ciclo)",
+      CUSTOM_50: "Indice Customizado",
+      DOLAR_PTAX: "Dolar PTAX",
+      SELIC: "Selic",
+    };
+
+    function rotuloIndexador(cod) {
+      return LABELS_INDEXADOR[cod] || cod;
+    }
+
+    function clonarOrcamentoOriginal() {
+      return DADOS_ORIGINAIS.detalhamento_categorias.map((cat) => ({
+        categoria: cat.categoria,
+        subcategorias: cat.subcategorias.map((sub) => ({
+          categoria: cat.categoria,
+          subcategoria: sub.subcategoria,
+          indexador_codigo: sub.indexador_codigo,
+          fator_acumulado: Number(sub.fator_acumulado),
+          valor_mensal_base: Number(sub.valor_mensal_base),
+          valor_corrigido_original: Number(sub.valor_corrigido_inflacao),
+          valor_mensal_atual: Number(sub.valor_mensal_atual),
+        })),
+      }));
+    }
+
+    // Estado reativo global (preservado ao trocar de aba)
+    const state = {
+      anoBase: ANO_BASE_ORIGINAL,
+      anoReverso: Math.max(2015, ANO_ATUAL - 8),
+      orcamento: clonarOrcamentoOriginal(),
+      inflacaoExtraPct: 0,
+      spreadSaudePct: Number(PERFIL_INICIAL.spread_saude_aa_pct ?? 4.5),
+      spreadEducacaoPct: Number(PERFIL_INICIAL.spread_educacao_aa_pct ?? 3.0),
+      aplicarAns: Boolean(PERFIL_INICIAL.aplicar_faixa_etaria_ans ?? true),
+      aplicarCiclo: Boolean(PERFIL_INICIAL.aplicar_ciclo_escolar ?? true),
+      ajustesCategoriaPct: {},
+      horizonteAnos: Math.max(1, Number(DADOS_ORIGINAIS.metadados.horizonte_projecao_anos || 10)),
+      choqueIpcaPp: 0,
+      choqueIgpmPp: 0,
+      choqueDolarPct: 0,
+      membros: JSON.parse(JSON.stringify(PERFIL_INICIAL.membros || [])),
+    };
+
+    DADOS_ORIGINAIS.detalhamento_categorias.forEach((c) => {
+      state.ajustesCategoriaPct[c.categoria] = 0;
+    });
+
+    // ---------------- Helpers de Edicao Proporcional ----------------
+    function atualizarTotalCategoria(catNome, campo, novoTotal) {
+      const cat = state.orcamento.find((c) => c.categoria === catNome);
+      if (!cat || !cat.subcategorias.length) return;
+      const alvo = Math.max(0, Number(novoTotal) || 0);
+      const atualSoma = cat.subcategorias.reduce((acc, s) => acc + s[campo], 0);
+      if (atualSoma > 0) {
+        const razao = alvo / atualSoma;
+        cat.subcategorias.forEach((s) => {
+          s[campo] = +(s[campo] * razao).toFixed(2);
+        });
+        // Ajusta centavo residual na primeira subcategoria para fechar exato
+        const somaPos = cat.subcategorias.reduce((acc, s) => acc + s[campo], 0);
+        cat.subcategorias[0][campo] = +(cat.subcategorias[0][campo] + (alvo - somaPos)).toFixed(2);
+      } else {
+        const igual = +(alvo / cat.subcategorias.length).toFixed(2);
+        cat.subcategorias.forEach((s) => { s[campo] = igual; });
+        const somaPos = cat.subcategorias.reduce((acc, s) => acc + s[campo], 0);
+        cat.subcategorias[0][campo] = +(cat.subcategorias[0][campo] + (alvo - somaPos)).toFixed(2);
+      }
+      if (campo === "valor_mensal_atual") {
+        state.ajustesCategoriaPct[catNome] = 0;
+        const inp = document.getElementById(`slider-input-${catNome}`);
+        const lbl = document.getElementById(`slider-label-${catNome}`);
+        if (inp) inp.value = "0";
+        if (lbl) lbl.textContent = "0%";
+      }
+    }
+
+    function atualizarTotalGeral(campo, novoTotal) {
+      const alvo = Math.max(0, Number(novoTotal) || 0);
+      const todasSubs = state.orcamento.flatMap((c) => c.subcategorias);
+      if (!todasSubs.length) return;
+      const somaAtual = todasSubs.reduce((acc, s) => acc + s[campo], 0);
+      if (somaAtual > 0) {
+        const razao = alvo / somaAtual;
+        todasSubs.forEach((s) => {
+          s[campo] = +(s[campo] * razao).toFixed(2);
+        });
+        const somaPos = todasSubs.reduce((acc, s) => acc + s[campo], 0);
+        todasSubs[0][campo] = +(todasSubs[0][campo] + (alvo - somaPos)).toFixed(2);
+      } else {
+        const igual = +(alvo / todasSubs.length).toFixed(2);
+        todasSubs.forEach((s) => { s[campo] = igual; });
+      }
+      if (campo === "valor_mensal_atual") {
+        state.orcamento.forEach((c) => {
+          state.ajustesCategoriaPct[c.categoria] = 0;
+          const inp = document.getElementById(`slider-input-${c.categoria}`);
+          const lbl = document.getElementById(`slider-label-${c.categoria}`);
+          if (inp) inp.value = "0";
+          if (lbl) lbl.textContent = "0%";
+        });
+      }
+    }
+
+    // ---------------- Helpers Economicos & Demograficos ----------------
+    function obterFaixaAns(idade) {
+      if (idade < 0) return { faixa: "Nao nascido", fator: 0 };
+      const lista = PERFIL_INICIAL.faixas_ans;
+      for (const f of lista) {
+        if (idade >= f.min && idade <= f.max) return f;
+      }
+      return lista[lista.length - 1];
+    }
+
+    function obterCicloEscolar(idade) {
+      if (idade < 0) return { ciclo: "Nao nascido", fator: 0 };
+      const lista = PERFIL_INICIAL.ciclos_escolares;
+      for (const c of lista) {
+        if (idade >= c.min && idade <= c.max) return c;
+      }
+      return lista[lista.length - 1];
+    }
+
+    function fatorEtariaAns(anoIni, anoFim) {
+      if (!state.aplicarAns || !state.membros.length || anoIni === anoFim) return 1;
+      const pesoNoAno = (ano) =>
+        state.membros.reduce((acc, m) => {
+          const peso = Number(m.peso_plano_saude || 0);
+          if (peso <= 0) return acc;
+          const idade = Number(m.idade_atual) + (ano - ANO_ATUAL);
+          if (idade < 0) return acc;
+          return acc + peso * obterFaixaAns(idade).fator;
+        }, 0);
+      const pIni = pesoNoAno(anoIni);
+      const pFim = pesoNoAno(anoFim);
+      return pIni > 0 ? pFim / pIni : 1;
+    }
+
+    function fatorCicloEscolar(anoIni, anoFim) {
+      if (!state.aplicarCiclo || anoIni === anoFim) return 1;
+      const estudantes = state.membros.filter((m) => m.em_idade_escolar);
+      if (!estudantes.length) return 1;
+      const pesoNoAno = (ano) =>
+        estudantes.reduce((acc, m) => {
+          const idade = Number(m.idade_atual) + (ano - ANO_ATUAL);
+          if (idade < 0) return acc;
+          return acc + obterCicloEscolar(idade).fator;
+        }, 0);
+      const pIni = pesoNoAno(anoIni);
+      const pFim = pesoNoAno(anoFim);
+      return pIni > 0 ? pFim / pIni : 1;
+    }
+
+    function eventosDemograficosNoAno(ano) {
+      const eventos = [];
+      state.membros.forEach((m) => {
+        const idadeAnt = Number(m.idade_atual) + (ano - 1 - ANO_ATUAL);
+        const idadeAtual = Number(m.idade_atual) + (ano - ANO_ATUAL);
+        if (state.aplicarAns && Number(m.peso_plano_saude) > 0 && idadeAnt >= 0) {
+          const fAnt = obterFaixaAns(idadeAnt);
+          const fNov = obterFaixaAns(idadeAtual);
+          if (fNov.faixa !== fAnt.faixa && fAnt.fator > 0) {
+            const pct = ((fNov.fator / fAnt.fator) - 1) * 100;
+            eventos.push({
+              ano,
+              tipo: "ANS_FAIXA_ETARIA",
+              descricao: `${m.nome} (${idadeAtual}a): faixa ANS ${fAnt.faixa} -> ${fNov.faixa} (+${pct.toFixed(1)}%)`,
+            });
+          }
+        }
+        if (state.aplicarCiclo && m.em_idade_escolar && idadeAnt >= 0) {
+          const cAnt = obterCicloEscolar(idadeAnt);
+          const cNov = obterCicloEscolar(idadeAtual);
+          if (cNov.ciclo !== cAnt.ciclo) {
+            const det =
+              cNov.fator === 0
+                ? "encerramento da mensalidade"
+                : cAnt.fator > 0
+                ? `${(((cNov.fator / cAnt.fator) - 1) * 100).toFixed(1)}% no ciclo`
+                : "inicio do ciclo";
+            eventos.push({
+              ano,
+              tipo: "CICLO_ESCOLAR",
+              descricao: `${m.nome} (${idadeAtual}a): ${cAnt.ciclo} -> ${cNov.ciclo} (${det})`,
+            });
+          }
+        }
+      });
+      return eventos;
+    }
+
+    function obterFatorAnualSerie(codigo, ano, choques = { ipca: 0, igpm: 0 }) {
+      if (!SERIES_BCB) return 1.045;
+      const series = SERIES_BCB.series_anuais || {};
+      const focusInd = (SERIES_BCB.focus && SERIES_BCB.focus.indicadores) || {};
+      const chave = String(ano);
+
+      if (series[codigo] && series[codigo][chave] && Number(series[codigo][chave].meses_disponiveis) >= 12) {
+        return Number(series[codigo][chave].fator_anual);
+      }
+
+      const serieFocus = focusInd[codigo] || focusInd.IPCA_GERAL || {};
+      const ajustePp = codigo === "IGPM" ? choques.igpm : choques.ipca;
+      if (serieFocus[chave]) {
+        return Math.max(0.5, 1 + (Number(serieFocus[chave].mediana) + ajustePp) / 100);
+      }
+      if (series[codigo] && series[codigo][chave]) {
+        return Number(series[codigo][chave].fator_anual);
+      }
+      const anosFocus = Object.keys(serieFocus).sort();
+      if (anosFocus.length) {
+        const taxaLp = Number(serieFocus[anosFocus[anosFocus.length - 1]].mediana);
+        return Math.max(0.5, 1 + (taxaLp + ajustePp) / 100);
+      }
+      return 1.045;
+    }
+
+    function obterDolarAno(ano, choqueDolarPct = 0) {
+      if (!SERIES_BCB) return 5.5;
+      const serie = (SERIES_BCB.series_anuais && SERIES_BCB.series_anuais.DOLAR_PTAX) || {};
+      const chave = String(ano);
+      if (serie[chave] && serie[chave].valor_medio) {
+        const base = Number(serie[chave].valor_medio);
+        return ano > ANO_ATUAL ? base * (1 + choqueDolarPct / 100) : base;
+      }
+      const focusCam = (SERIES_BCB.focus && SERIES_BCB.focus.indicadores && SERIES_BCB.focus.indicadores.DOLAR_PTAX) || {};
+      if (focusCam[chave]) {
+        return Number(focusCam[chave].mediana) * (1 + choqueDolarPct / 100);
+      }
+      const anosF = Object.keys(focusCam).sort();
+      if (anosF.length) {
+        return Number(focusCam[anosF[anosF.length - 1]].mediana) * (1 + choqueDolarPct / 100);
+      }
+      const anosS = Object.keys(serie).sort();
+      return anosS.length ? Number(serie[anosS[anosS.length - 1]].valor_medio) : 5.5;
+    }
+
+    function fatorAcumuladoSerie(codigo, anoIni, anoFim, choques = { ipca: 0, igpm: 0 }) {
+      if (anoIni === anoFim) return 1;
+      if (codigo === "DOLAR_PTAX") {
+        const dIni = obterDolarAno(anoIni);
+        const dFim = obterDolarAno(anoFim);
+        return dIni > 0 ? dFim / dIni : 1;
+      }
+      let f = 1;
+      for (let y = anoIni + 1; y <= anoFim; y++) {
+        f *= obterFatorAnualSerie(codigo, y, choques);
+      }
+      return f;
+    }
+
+    function resolverFatorSubcategoria(sub, anoIni, anoFim, choques = { ipca: 0, igpm: 0 }) {
+      if (anoIni === anoFim) return 1;
+      if (!SERIES_BCB) {
+        return Number(sub.fator_acumulado || 1);
+      }
+      const cod = sub.indexador_codigo;
+      const anos = anoFim - anoIni;
+      if (cod === "ANS_SAUDE") {
+        const fIpca = fatorAcumuladoSerie("IPCA_GERAL", anoIni, anoFim, choques);
+        const fSpread = Math.pow(1 + state.spreadSaudePct / 100, anos);
+        return fIpca * fSpread * fatorEtariaAns(anoIni, anoFim);
+      }
+      if (cod === "EDUCACAO") {
+        const fIpca = fatorAcumuladoSerie("IPCA_GERAL", anoIni, anoFim, choques);
+        const fSpread = Math.pow(1 + state.spreadEducacaoPct / 100, anos);
+        return fIpca * fSpread * fatorCicloEscolar(anoIni, anoFim);
+      }
+      if (SERIES_BCB.series_anuais && SERIES_BCB.series_anuais[cod]) {
+        return fatorAcumuladoSerie(cod, anoIni, anoFim, choques);
+      }
+      const spanOrig = Math.max(1, ANO_ATUAL - ANO_BASE_ORIGINAL);
+      const anualOrig = Math.pow(Number(sub.fator_acumulado || 1), 1 / spanOrig);
+      return Math.pow(anualOrig, anos);
+    }
+
+    // ---------------- Calculo Aba 1: Comparador ----------------
+    function calcularCenarioComparador() {
+      const multExtra = 1 + state.inflacaoExtraPct / 100;
+      let totalBase = 0, totalCorrigido = 0, totalAtual = 0;
+
+      const categorias = state.orcamento.map((cat) => {
+        const multAtual = 1 + (state.ajustesCategoriaPct[cat.categoria] || 0) / 100;
+        const subs = cat.subcategorias.map((sub) => {
+          const base = Number(sub.valor_mensal_base);
+          const fator = resolverFatorSubcategoria(sub, state.anoBase, ANO_ATUAL);
+          const corrigido = base * fator * multExtra;
+          const atual = Number(sub.valor_mensal_atual) * multAtual;
+          const efInf = corrigido - base;
+          const efEst = atual - corrigido;
+          const infPct = base > 0 ? ((corrigido / base) - 1) * 100 : 0;
+          return {
+            ...sub,
+            fator_calculado: fator * multExtra,
+            valor_mensal_base: base,
+            valor_corrigido_inflacao: corrigido,
+            valor_mensal_atual: atual,
+            efeito_inflacao_brl: efInf,
+            efeito_estilo_vida_brl: efEst,
+            inflacao_pessoal_acumulada_pct: infPct,
+          };
+        });
+
+        const cBase = subs.reduce((a, s) => a + s.valor_mensal_base, 0);
+        const cCorr = subs.reduce((a, s) => a + s.valor_corrigido_inflacao, 0);
+        const cAtual = subs.reduce((a, s) => a + s.valor_mensal_atual, 0);
+        totalBase += cBase;
+        totalCorrigido += cCorr;
+        totalAtual += cAtual;
+
+        return {
+          categoria: cat.categoria,
+          total_base: cBase,
+          total_corrigido_inflacao: cCorr,
+          total_atual_real: cAtual,
+          efeito_inflacao_brl: cCorr - cBase,
+          efeito_estilo_vida_brl: cAtual - cCorr,
+          inflacao_pessoal_acumulada_pct: cBase > 0 ? ((cCorr / cBase) - 1) * 100 : 0,
+          subcategorias: subs,
+        };
+      });
+
+      const spanAnos = Math.max(1, ANO_ATUAL - state.anoBase);
+      const fatorPessoalTotal = totalBase > 0 ? totalCorrigido / totalBase : 1;
+      const inflacaoAnualMediaPct = (Math.pow(fatorPessoalTotal, 1 / spanAnos) - 1) * 100;
+
+      return {
+        resumo: {
+          total_base: totalBase,
+          total_corrigido_inflacao: totalCorrigido,
+          total_atual_real: totalAtual,
+          efeito_inflacao_brl: totalCorrigido - totalBase,
+          efeito_estilo_vida_brl: totalAtual - totalCorrigido,
+          inflacao_pessoal_acumulada_pct: totalBase > 0 ? ((totalCorrigido / totalBase) - 1) * 100 : 0,
+          inflacao_anual_media_pct: inflacaoAnualMediaPct,
+          variacao_total_real_pct: totalBase > 0 ? ((totalAtual / totalBase) - 1) * 100 : 0,
+        },
+        categorias,
+      };
+    }
+
+    // ---------------- Calculo Aba 2: Simulador Reverso ----------------
+    function calcularReversoParaAno(anoPassado, cenarioComp) {
+      let totalAtual = 0, totalPassado = 0;
+      const porCat = cenarioComp.categorias.map((cat) => {
+        let catAtual = 0, catPassado = 0;
+        const idxs = new Set();
+        cat.subcategorias.forEach((sub) => {
+          idxs.add(rotuloIndexador(sub.indexador_codigo));
+          const f = resolverFatorSubcategoria(sub, anoPassado, ANO_ATUAL);
+          const vAtual = sub.valor_mensal_atual;
+          const vPass = f > 0 ? vAtual / f : vAtual;
+          catAtual += vAtual;
+          catPassado += vPass;
+        });
+        totalAtual += catAtual;
+        totalPassado += catPassado;
+        const fatorCat = catPassado > 0 ? catAtual / catPassado : 1;
+        return {
+          categoria: cat.categoria,
+          indexadores: Array.from(idxs).join(", "),
+          atual: catAtual,
+          passado: catPassado,
+          fator: fatorCat,
+          inflacao_pct: (fatorCat - 1) * 100,
+        };
+      });
+      const dolarAno = obterDolarAno(anoPassado);
+      const dolarAtual = obterDolarAno(ANO_ATUAL);
+      const fatorSelic = SERIES_BCB ? fatorAcumuladoSerie("SELIC", anoPassado, ANO_ATUAL) : 1;
+      const fatorPessoal = totalPassado > 0 ? totalAtual / totalPassado : 1;
+      return {
+        anoPassado,
+        totalAtual,
+        totalPassado,
+        dolarAno,
+        dolarAtual,
+        usdPassado: dolarAno > 0 ? totalPassado / dolarAno : 0,
+        usdAtual: dolarAtual > 0 ? totalAtual / dolarAtual : 0,
+        inflacaoPessoalPct: (fatorPessoal - 1) * 100,
+        selicPct: (fatorSelic - 1) * 100,
+        porCat,
+      };
+    }
+
+    // ---------------- Calculo Aba 3: Projecao Futura ----------------
+    function calcularProjecaoDinamica(cenarioComp) {
+      const choques = { ipca: state.choqueIpcaPp, igpm: state.choqueIgpmPp };
+      let correntes = [];
+      cenarioComp.categorias.forEach((cat) => {
+        cat.subcategorias.forEach((sub) => {
+          correntes.push({
+            categoria: cat.categoria,
+            subcategoria: sub.subcategoria,
+            indexador_codigo: sub.indexador_codigo,
+            fator_acumulado: sub.fator_acumulado,
+            valor: sub.valor_mensal_atual,
+          });
+        });
+      });
+
+      const totalInicial = correntes.reduce((a, s) => a + s.valor, 0);
+      let ipcaAcum = 1;
+      const serieAnos = [];
+
+      for (let passo = 1; passo <= state.horizonteAnos; passo++) {
+        const ano = ANO_ATUAL + passo;
+        const fIpcaAno = obterFatorAnualSerie("IPCA_GERAL", ano, choques);
+        ipcaAcum *= fIpcaAno;
+        const dolarProj = obterDolarAno(ano, state.choqueDolarPct);
+
+        const porCat = {};
+        state.orcamento.forEach((c) => { porCat[c.categoria] = 0; });
+        let totalNom = 0;
+
+        correntes = correntes.map((item) => {
+          const fAno = resolverFatorSubcategoria(item, ano - 1, ano, choques);
+          const novoValor = item.valor * fAno;
+          porCat[item.categoria] = (porCat[item.categoria] || 0) + novoValor;
+          totalNom += novoValor;
+          return { ...item, valor: novoValor };
+        });
+
+        serieAnos.push({
+          ano,
+          ipcaAnualPct: (fIpcaAno - 1) * 100,
+          nominal: totalNom,
+          realHoje: ipcaAcum > 0 ? totalNom / ipcaAcum : totalNom,
+          soIpca: totalInicial * ipcaAcum,
+          dolarProj,
+          usd: dolarProj > 0 ? totalNom / dolarProj : 0,
+          porCat,
+          eventos: eventosDemograficosNoAno(ano),
+        });
+      }
+      return { totalInicial, serieAnos };
+    }
+
+    // ---------------- Charts Registry ----------------
+    const charts = {};
+
+    function upsertChart(id, config) {
+      if (typeof Chart === "undefined") return;
+      if (charts[id]) charts[id].destroy();
+      const ctx = document.getElementById(id).getContext("2d");
+      charts[id] = new Chart(ctx, config);
+    }
+
+    // ---------------- Renderizadores ----------------
+    function renderAbaComparador(cenario) {
+      const r = cenario.resumo;
+      document.getElementById("labelPeriodoComp").textContent = `${state.anoBase} -> ${ANO_ATUAL} (${ANO_ATUAL - state.anoBase} anos)`;
+      document.getElementById("lblKpiBase").textContent = `Gasto Base Mensal (${state.anoBase})`;
+      document.getElementById("lblKpiCorr").textContent = `Corrigido Mensal (${ANO_ATUAL})`;
+      document.getElementById("lblKpiAtual").textContent = `Gasto Atual Mensal (${ANO_ATUAL})`;
+      document.getElementById("thBaseAno").textContent = `Base Mensal (${state.anoBase})`;
+      document.getElementById("thAtualAno").textContent = `Atual Mensal (${ANO_ATUAL})`;
+
+      const inpTotalBase = document.getElementById("inputTotalBaseMensal");
+      const inpTotalAtual = document.getElementById("inputTotalAtualMensal");
+      if (document.activeElement !== inpTotalBase) inpTotalBase.value = r.total_base.toFixed(2);
+      if (document.activeElement !== inpTotalAtual) inpTotalAtual.value = r.total_atual_real.toFixed(2);
+
+      const dBase = obterDolarAno(state.anoBase);
+      const dAtual = obterDolarAno(ANO_ATUAL);
+
+      if (SERIES_BCB) {
+        const ipcaPct = (fatorAcumuladoSerie("IPCA_GERAL", state.anoBase, ANO_ATUAL) - 1) * 100;
+        const igpmPct = (fatorAcumuladoSerie("IGPM", state.anoBase, ANO_ATUAL) - 1) * 100;
+        const selicPct = (fatorAcumuladoSerie("SELIC", state.anoBase, ANO_ATUAL) - 1) * 100;
+        const dolarPct = dBase > 0 ? ((dAtual / dBase) - 1) * 100 : 0;
+        document.getElementById("benchIpca").textContent = fmtPct(ipcaPct);
+        document.getElementById("benchIgpm").textContent = fmtPct(igpmPct);
+        document.getElementById("benchSelic").textContent = fmtPct(selicPct);
+        document.getElementById("benchDolar").textContent = fmtPct(dolarPct);
+        document.getElementById("benchDolarSub").textContent = `R$ ${dBase.toFixed(2)} (${state.anoBase}) -> R$ ${dAtual.toFixed(2)} (${ANO_ATUAL})`;
+      }
+
+      document.getElementById("kpiBase").textContent = `${fmtBRL(r.total_base)}/mes`;
+      document.getElementById("kpiBaseAnual").textContent = `Anual: ${fmtBRL(r.total_base * 12)}/ano`;
+      document.getElementById("kpiBaseUsd").textContent = SERIES_BCB
+        ? `~ ${fmtUSD(r.total_base / dBase)}/mes em ${state.anoBase}`
+        : "Padrao de vida original";
+
+      document.getElementById("kpiCorrigido").textContent = `${fmtBRL(r.total_corrigido_inflacao)}/mes`;
+      document.getElementById("kpiCorrigidoAnual").textContent = `Anual: ${fmtBRL(r.total_corrigido_inflacao * 12)}/ano`;
+      document.getElementById("kpiEfeitoInflacao").textContent = `Efeito inflacao: ${fmtSignedBRL(r.efeito_inflacao_brl)}/mes`;
+
+      document.getElementById("kpiAtual").textContent = `${fmtBRL(r.total_atual_real)}/mes`;
+      document.getElementById("kpiAtualAnual").textContent = `Anual: ${fmtBRL(r.total_atual_real * 12)}/ano`;
+      document.getElementById("kpiVariacaoTotal").textContent = SERIES_BCB
+        ? `${fmtPct(r.variacao_total_real_pct)} | ~ ${fmtUSD(r.total_atual_real / dAtual)}/mes`
+        : `Variacao total: ${fmtPct(r.variacao_total_real_pct)}`;
+
+      document.getElementById("kpiInflacaoPct").textContent = fmtPct(r.inflacao_pessoal_acumulada_pct);
+      document.getElementById("kpiInflacaoAnualEq").textContent = `Media: ${fmtPct(r.inflacao_anual_media_pct)} ao ano`;
+
+      const elEst = document.getElementById("kpiEstiloVida");
+      const elEstAnual = document.getElementById("kpiEstiloVidaAnual");
+      const elTag = document.getElementById("kpiEstiloTag");
+      elEst.textContent = `${fmtSignedBRL(r.efeito_estilo_vida_brl)}/mes`;
+      elEstAnual.textContent = `Anual: ${fmtSignedBRL(r.efeito_estilo_vida_brl * 12)}/ano`;
+      if (r.efeito_estilo_vida_brl > 0.005) {
+        elEst.style.color = "var(--danger)";
+        elTag.innerHTML = '<span class="tag tag-danger">Acima da inflacao (Lifestyle Creep)</span>';
+      } else if (r.efeito_estilo_vida_brl < -0.005) {
+        elEst.style.color = "var(--success)";
+        elTag.innerHTML = '<span class="tag tag-success">Abaixo da inflacao (Ganho Real)</span>';
+      } else {
+        elEst.style.color = "var(--text)";
+        elTag.innerHTML = '<span class="tag tag-primary">Neutro frente a inflacao</span>';
+      }
+
+      cenario.categorias.forEach((cat) => {
+        const el = document.getElementById(`slider-val-${cat.categoria}`);
+        if (el) el.textContent = `${fmtBRL(cat.total_atual_real)}/mes`;
+      });
+
+      const labels = cenario.categorias.map((c) => c.categoria.replace("_", " / "));
+      upsertChart("comparisonChart", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: `Base (${state.anoBase})`, data: cenario.categorias.map((c) => +c.total_base.toFixed(2)), backgroundColor: "#94a3b8", borderRadius: 4 },
+            { label: "Corrigido pela Inflacao", data: cenario.categorias.map((c) => +c.total_corrigido_inflacao.toFixed(2)), backgroundColor: "#f59e0b", borderRadius: 4 },
+            { label: `Atual (${ANO_ATUAL})`, data: cenario.categorias.map((c) => +c.total_atual_real.toFixed(2)), backgroundColor: "#2563eb", borderRadius: 4 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: true, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      const estiloVals = cenario.categorias.map((c) => +c.efeito_estilo_vida_brl.toFixed(2));
+      upsertChart("decompositionChart", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Efeito Inflacao (R$/mes)", data: cenario.categorias.map((c) => +c.efeito_inflacao_brl.toFixed(2)), backgroundColor: "#f59e0b", borderRadius: 4 },
+            { label: "Efeito Estilo de Vida (R$/mes)", data: estiloVals, backgroundColor: estiloVals.map((v) => (v > 0 ? "#dc2626" : "#059669")), borderRadius: 4 },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { x: { ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      let html = "";
+      cenario.categorias.forEach((cat, catIdx) => {
+        const clsCat = cat.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
+        html += `<tr class="cat-row">
+          <td>${cat.categoria.replace("_", " / ")}</td>
+          <td>--</td>
+          <td><input type="number" class="money-input cat-input" min="0" step="50" value="${cat.total_base.toFixed(2)}" data-edit-cat-base="${cat.categoria}" /></td>
+          <td>${fmtBRL(cat.total_corrigido_inflacao)}</td>
+          <td><input type="number" class="money-input cat-input" min="0" step="50" value="${cat.total_atual_real.toFixed(2)}" data-edit-cat-atual="${cat.categoria}" /></td>
+          <td>${fmtBRL(cat.total_atual_real * 12)}</td>
+          <td>${fmtPct(cat.inflacao_pessoal_acumulada_pct)}</td>
+          <td>${fmtSignedBRL(cat.efeito_inflacao_brl)}</td>
+          <td class="${clsCat}">${fmtSignedBRL(cat.efeito_estilo_vida_brl)}</td>
+        </tr>`;
+
+        cat.subcategorias.forEach((sub, subIdx) => {
+          const clsSub = sub.efeito_estilo_vida_brl > 0 ? "num-pos" : "num-neg";
+          html += `<tr class="sub-row">
+            <td>${sub.subcategoria}</td>
+            <td><span class="tag tag-primary">${rotuloIndexador(sub.indexador_codigo)}</span></td>
+            <td><input type="number" class="money-input" min="0" step="50" value="${sub.valor_mensal_base.toFixed(2)}" data-edit-sub-base="${catIdx}:${subIdx}" /></td>
+            <td>${fmtBRL(sub.valor_corrigido_inflacao)}</td>
+            <td><input type="number" class="money-input" min="0" step="50" value="${sub.valor_mensal_atual.toFixed(2)}" data-edit-sub-atual="${catIdx}:${subIdx}" /></td>
+            <td>${fmtBRL(sub.valor_mensal_atual * 12)}</td>
+            <td>${fmtPct(sub.inflacao_pessoal_acumulada_pct)}</td>
+            <td>${fmtSignedBRL(sub.efeito_inflacao_brl)}</td>
+            <td class="${clsSub}">${fmtSignedBRL(sub.efeito_estilo_vida_brl)}</td>
+          </tr>`;
+        });
+      });
+
+      html += `<tr class="total-row">
+        <td>TOTAL MENSAL (R$/mes)</td><td>--</td>
+        <td>${fmtBRL(r.total_base)}</td><td>${fmtBRL(r.total_corrigido_inflacao)}</td>
+        <td>${fmtBRL(r.total_atual_real)}</td><td>${fmtBRL(r.total_atual_real * 12)}</td>
+        <td>${fmtPct(r.inflacao_pessoal_acumulada_pct)}</td>
+        <td>${fmtSignedBRL(r.efeito_inflacao_brl)}</td><td>${fmtSignedBRL(r.efeito_estilo_vida_brl)}</td>
+      </tr>
+      <tr class="annual-row">
+        <td>TOTAL ANUAL (x12 meses)</td><td>--</td>
+        <td>${fmtBRL(r.total_base * 12)}</td><td>${fmtBRL(r.total_corrigido_inflacao * 12)}</td>
+        <td>${fmtBRL(r.total_atual_real * 12)}</td><td>--</td>
+        <td>${fmtPct(r.inflacao_pessoal_acumulada_pct)}</td>
+        <td>${fmtSignedBRL(r.efeito_inflacao_brl * 12)}</td><td>${fmtSignedBRL(r.efeito_estilo_vida_brl * 12)}</td>
+      </tr>`;
+
+      const tbody = document.getElementById("detailsTableBody");
+      tbody.innerHTML = html;
+
+      tbody.querySelectorAll("[data-edit-sub-base]").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          const [ci, si] = e.target.dataset.editSubBase.split(":").map(Number);
+          state.orcamento[ci].subcategorias[si].valor_mensal_base = Math.max(0, Number(e.target.value) || 0);
+          atualizarTudo();
+        });
+      });
+      tbody.querySelectorAll("[data-edit-sub-atual]").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          const [ci, si] = e.target.dataset.editSubAtual.split(":").map(Number);
+          const catNome = state.orcamento[ci].categoria;
+          const mult = 1 + (state.ajustesCategoriaPct[catNome] || 0) / 100;
+          const val = Math.max(0, Number(e.target.value) || 0);
+          state.orcamento[ci].subcategorias[si].valor_mensal_atual = mult > 0 ? +(val / mult).toFixed(2) : val;
+          atualizarTudo();
+        });
+      });
+      tbody.querySelectorAll("[data-edit-cat-base]").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          atualizarTotalCategoria(e.target.dataset.editCatBase, "valor_mensal_base", e.target.value);
+          atualizarTudo();
+        });
+      });
+      tbody.querySelectorAll("[data-edit-cat-atual]").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          atualizarTotalCategoria(e.target.dataset.editCatAtual, "valor_mensal_atual", e.target.value);
+          atualizarTudo();
+        });
+      });
+    }
+
+    function renderAbaReverso(cenarioComp) {
+      const rev = calcularReversoParaAno(state.anoReverso, cenarioComp);
+      document.getElementById("lblRevAtual").textContent = `Gasto Atual Mensal (${ANO_ATUAL})`;
+      document.getElementById("lblRevPassado").textContent = `Equivalente Mensal em ${rev.anoPassado}`;
+      document.getElementById("lblRevUsd").textContent = `Equivalente Mensal em US$ (${rev.anoPassado})`;
+      document.getElementById("thRevAtual").textContent = `Atual Mensal (${ANO_ATUAL})`;
+      document.getElementById("thRevPassado").textContent = `Equiv. Mensal (${rev.anoPassado})`;
+
+      const inpRevTotal = document.getElementById("inputRevAtualMensal");
+      if (document.activeElement !== inpRevTotal) inpRevTotal.value = rev.totalAtual.toFixed(2);
+
+      document.getElementById("kpiRevAtual").textContent = `${fmtBRL(rev.totalAtual)}/mes`;
+      document.getElementById("kpiRevAtualAnual").textContent = `Anual: ${fmtBRL(rev.totalAtual * 12)}/ano`;
+      document.getElementById("kpiRevAtualUsd").textContent = `~ ${fmtUSD(rev.usdAtual)}/mes (PTAX R$ ${rev.dolarAtual.toFixed(2)})`;
+
+      document.getElementById("kpiRevEquivalente").textContent = `${fmtBRL(rev.totalPassado)}/mes`;
+      document.getElementById("kpiRevEquivalenteAnual").textContent = `Anual: ${fmtBRL(rev.totalPassado * 12)}/ano`;
+      document.getElementById("kpiRevEquivSub").textContent = `Mesmo padrao de ${ANO_ATUAL} em ${rev.anoPassado}`;
+
+      document.getElementById("kpiRevUsd").textContent = `${fmtUSD(rev.usdPassado)}/mes`;
+      document.getElementById("kpiRevUsdAnual").textContent = `Anual: ${fmtUSD(rev.usdPassado * 12)}/ano`;
+      document.getElementById("kpiRevDolarCotacao").textContent = `PTAX media ${rev.anoPassado}: R$ ${rev.dolarAno.toFixed(2)}`;
+
+      document.getElementById("kpiRevInflacao").textContent = fmtPct(rev.inflacaoPessoalPct);
+      document.getElementById("kpiRevSelic").textContent = `Selic no periodo: ${fmtPct(rev.selicPct)}`;
+
+      const anosCurva = [];
+      const anoIniCurva = SERIES_BCB ? Math.max(2005, ANO_ATUAL - 18) : ANO_BASE_ORIGINAL;
+      for (let y = anoIniCurva; y <= ANO_ATUAL; y++) anosCurva.push(y);
+      const valsCurva = anosCurva.map((y) =>
+        y === ANO_ATUAL ? rev.totalAtual : +calcularReversoParaAno(y, cenarioComp).totalPassado.toFixed(2)
+      );
+
+      upsertChart("reversoLineChart", {
+        type: "line",
+        data: {
+          labels: anosCurva.map(String),
+          datasets: [{
+            label: "Equivalente mensal (R$/mes)",
+            data: valsCurva,
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.12)",
+            fill: true,
+            tension: 0.25,
+            pointRadius: anosCurva.map((y) => (y === state.anoReverso ? 7 : 3)),
+            pointBackgroundColor: anosCurva.map((y) => (y === state.anoReverso ? "#dc2626" : "#2563eb")),
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: true, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      upsertChart("reversoBarChart", {
+        type: "bar",
+        data: {
+          labels: rev.porCat.map((c) => c.categoria.replace("_", " / ")),
+          datasets: [
+            { label: `Equiv. Mensal (${rev.anoPassado})`, data: rev.porCat.map((c) => +c.passado.toFixed(2)), backgroundColor: "#7c3aed", borderRadius: 4 },
+            { label: `Atual Mensal (${ANO_ATUAL})`, data: rev.porCat.map((c) => +c.atual.toFixed(2)), backgroundColor: "#2563eb", borderRadius: 4 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: true, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      const tbodyRev = document.getElementById("reversoTableBody");
+      tbodyRev.innerHTML =
+        rev.porCat
+          .map(
+            (c) => `<tr>
+              <td><strong>${c.categoria.replace("_", " / ")}</strong></td>
+              <td><span class="tag tag-primary">${c.indexadores}</span></td>
+              <td><input type="number" class="money-input" min="0" step="50" value="${c.atual.toFixed(2)}" data-rev-cat-atual="${c.categoria}" /></td>
+              <td><strong>${fmtBRL(c.passado)}</strong></td>
+              <td>${fmtBRL(c.passado * 12)}</td>
+              <td>${c.fator.toFixed(4)}x</td>
+              <td class="num-pos">${fmtPct(c.inflacao_pct)}</td>
+            </tr>`
+          )
+          .join("") +
+        `<tr class="total-row">
+          <td>TOTAL MENSAL (R$/mes)</td><td>--</td>
+          <td>${fmtBRL(rev.totalAtual)}</td><td>${fmtBRL(rev.totalPassado)}</td>
+          <td>${fmtBRL(rev.totalPassado * 12)}</td>
+          <td>${(rev.totalPassado > 0 ? rev.totalAtual / rev.totalPassado : 1).toFixed(4)}x</td>
+          <td>${fmtPct(rev.inflacaoPessoalPct)}</td>
+        </tr>`;
+
+      tbodyRev.querySelectorAll("[data-rev-cat-atual]").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          atualizarTotalCategoria(e.target.dataset.revCatAtual, "valor_mensal_atual", e.target.value);
+          atualizarTudo();
+        });
+      });
+    }
+
+    function renderAbaProjecao(cenarioComp) {
+      const { totalInicial, serieAnos } = calcularProjecaoDinamica(cenarioComp);
+      const ultimo = serieAnos[serieAnos.length - 1];
+      const todosEventos = serieAnos.flatMap((a) => a.eventos);
+
+      document.getElementById("lblHorizonte").textContent = `${state.horizonteAnos} anos (${ANO_ATUAL + 1}-${ANO_ATUAL + state.horizonteAnos})`;
+      document.getElementById("lblProjFinal").textContent = `Gasto Mensal Nominal (${ultimo.ano})`;
+      document.getElementById("kpiProjNominal").textContent = `${fmtBRL(ultimo.nominal)}/mes`;
+      document.getElementById("kpiProjNominalAnual").textContent = `Anual: ${fmtBRL(ultimo.nominal * 12)}/ano`;
+      const varNom = totalInicial > 0 ? ((ultimo.nominal / totalInicial) - 1) * 100 : 0;
+      document.getElementById("kpiProjCrescimento").textContent = `${fmtPct(varNom)} vs. ${ANO_ATUAL}`;
+
+      document.getElementById("kpiProjReal").textContent = `${fmtBRL(ultimo.realHoje)}/mes`;
+      document.getElementById("kpiProjRealAnual").textContent = `Anual: ${fmtBRL(ultimo.realHoje * 12)}/ano`;
+      const varReal = totalInicial > 0 ? ((ultimo.realHoje / totalInicial) - 1) * 100 : 0;
+      document.getElementById("kpiProjRealSub").textContent = `Acima do IPCA: ${fmtPct(varReal)}`;
+
+      document.getElementById("kpiProjUsd").textContent = `${fmtUSD(ultimo.usd)}/mes`;
+      document.getElementById("kpiProjUsdAnual").textContent = `Anual: ${fmtUSD(ultimo.usd * 12)}/ano`;
+      document.getElementById("kpiProjDolarSub").textContent = `Dolar proj. ${ultimo.ano}: R$ ${ultimo.dolarProj.toFixed(2)}`;
+
+      document.getElementById("kpiProjEventos").textContent = `${todosEventos.length} eventos`;
+      document.getElementById("kpiProjBaseAtual").textContent = `Base hoje: ${fmtBRL(totalInicial)}/mes`;
+
+      const labels = [String(ANO_ATUAL), ...serieAnos.map((a) => String(a.ano))];
+      upsertChart("projecaoLineChart", {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Cesta Pessoal Nominal (R$/mes)",
+              data: [totalInicial, ...serieAnos.map((a) => +a.nominal.toFixed(2))],
+              borderColor: "#dc2626",
+              backgroundColor: "rgba(220, 38, 38, 0.08)",
+              fill: true,
+              tension: 0.2,
+              borderWidth: 3,
+            },
+            {
+              label: "Se corrigisse apenas pelo IPCA (R$/mes)",
+              data: [totalInicial, ...serieAnos.map((a) => +a.soIpca.toFixed(2))],
+              borderColor: "#f59e0b",
+              borderDash: [6, 4],
+              tension: 0.2,
+              borderWidth: 2,
+            },
+            {
+              label: `Valor Real a Precos de ${ANO_ATUAL} (R$/mes)`,
+              data: [totalInicial, ...serieAnos.map((a) => +a.realHoje.toFixed(2))],
+              borderColor: "#2563eb",
+              tension: 0.2,
+              borderWidth: 2.5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: { y: { beginAtZero: false, ticks: { callback: (v) => fmtBRL(v) } } },
+        },
+      });
+
+      const catsLista = state.orcamento.map((c) => c.categoria);
+      upsertChart("projecaoStackChart", {
+        type: "bar",
+        data: {
+          labels: serieAnos.map((a) => String(a.ano)),
+          datasets: catsLista.map((cat) => ({
+            label: cat.replace("_", " / "),
+            data: serieAnos.map((a) => +(a.porCat[cat] || 0).toFixed(2)),
+            backgroundColor: CAT_COLORS[cat] || "#64748b",
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, ticks: { callback: (v) => fmtBRL(v) } },
+          },
+        },
+      });
+
+      const elEv = document.getElementById("eventosTimeline");
+      if (!todosEventos.length) {
+        elEv.innerHTML = '<div class="event-item">Nenhum evento de mudanca de faixa ANS ou ciclo escolar neste horizonte.</div>';
+      } else {
+        elEv.innerHTML = todosEventos
+          .map(
+            (e) => `<div class="event-item ${e.tipo === "ANS_FAIXA_ETARIA" ? "ans" : "educ"}">
+              <strong>${e.ano}</strong> &bull; ${e.descricao}
+            </div>`
+          )
+          .join("");
+      }
+
+      document.getElementById("projecaoTableBody").innerHTML = serieAnos
+        .map(
+          (a) => `<tr>
+            <td><strong>${a.ano}</strong></td>
+            <td>${fmtPct(a.ipcaAnualPct)}</td>
+            <td><strong>${fmtBRL(a.nominal)}</strong></td>
+            <td>${fmtBRL(a.nominal * 12)}</td>
+            <td>${fmtBRL(a.realHoje)}</td>
+            <td>${fmtUSD(a.usd)}</td>
+            <td>${fmtBRL(a.porCat.Saude || 0)}</td>
+            <td>${fmtBRL(a.porCat.Educacao || 0)}</td>
+            <td style="text-align:left;white-space:normal;">${a.eventos.length ? a.eventos.map((e) => e.descricao).join(" | ") : "--"}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderEditorFamilia() {
+      document.getElementById("lblAnoRefFamilia").textContent = String(ANO_ATUAL);
+      const wrap = document.getElementById("familyEditor");
+      wrap.innerHTML = state.membros
+        .map(
+          (m, idx) => `<div class="member-card">
+            <div class="member-head">
+              <span>${m.nome} <span class="tag tag-primary">${m.papel}</span></span>
+              ${state.membros.length > 1 ? `<button type="button" class="btn" style="padding:2px 8px;font-size:0.75rem;" data-remove-membro="${idx}">x</button>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:0.84rem;">
+              <label>Idade:</label>
+              <input type="number" min="0" max="100" value="${m.idade_atual}" data-idade-membro="${idx}" style="width:72px;" />
+              <span class="tag tag-amber">ANS ${obterFaixaAns(Number(m.idade_atual)).faixa}</span>
+            </div>
+            <label style="font-size:0.8rem;display:flex;gap:6px;align-items:center;">
+              <input type="checkbox" data-escolar-membro="${idx}" ${m.em_idade_escolar ? "checked" : ""} />
+              Em idade escolar (${m.em_idade_escolar ? obterCicloEscolar(Number(m.idade_atual)).ciclo : "Nao"})
+            </label>
+          </div>`
+        )
+        .join("");
+
+      wrap.querySelectorAll("[data-idade-membro]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.idadeMembro);
+          state.membros[idx].idade_atual = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+          renderEditorFamilia();
+          atualizarTudo();
+        });
+      });
+      wrap.querySelectorAll("[data-escolar-membro]").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const idx = Number(e.target.dataset.escolarMembro);
+          state.membros[idx].em_idade_escolar = Boolean(e.target.checked);
+          renderEditorFamilia();
+          atualizarTudo();
+        });
+      });
+      wrap.querySelectorAll("[data-remove-membro]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.target.dataset.removeMembro);
+          state.membros.splice(idx, 1);
+          renderEditorFamilia();
+          atualizarTudo();
+        });
+      });
+    }
+
+    function renderMetodologia() {
+      const fonteDesc =
+        DADOS_ORIGINAIS.metadados.fonte_series === "BCB_SGS_E_FOCUS"
+          ? "Banco Central do Brasil (IBGE, FGV e Boletim Focus)"
+          : "Tabela de indexadores locais";
+      document.getElementById("metodFonteTexto").textContent = `Fonte: ${fonteDesc}`;
+      document.getElementById("metodGeradoTexto").textContent = `Gerado em ${DADOS_ORIGINAIS.metadados.data_geracao_iso}`;
+
+      let prev = null;
+      document.getElementById("metodAnsBody").innerHTML = PERFIL_INICIAL.faixas_ans
+        .map((f) => {
+          const salto = prev ? fmtPct(((f.fator / prev) - 1) * 100) : "Base (1,00x)";
+          prev = f.fator;
+          return `<tr>
+            <td><strong>${f.faixa} anos</strong></td>
+            <td>${f.max >= 200 ? "59+" : `${f.min} a ${f.max}`}</td>
+            <td>${f.fator.toFixed(2)}x</td>
+            <td>${salto}</td>
+          </tr>`;
+        })
+        .join("");
+
+      document.getElementById("metodCicloBody").innerHTML = PERFIL_INICIAL.ciclos_escolares
+        .map(
+          (c) => `<tr>
+            <td><strong>${c.ciclo}</strong></td>
+            <td>${c.max >= 200 ? "23+" : `${c.min} a ${c.max} anos`}</td>
+            <td>${c.fator.toFixed(2)}x</td>
+            <td>${c.fator === 0 ? "Encerra mensalidade automaticamente" : "Compoe com IPCA + spread escolar"}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function inicializarControles() {
+      // Navegacao entre abas (na mesma pagina, preservando estado)
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+          atualizarTudo();
+        });
+      });
+
+      // Edicao direta dos totais mensais no topo (Aba 1 e Aba 2)
+      document.getElementById("inputTotalBaseMensal").addEventListener("change", (e) => {
+        atualizarTotalGeral("valor_mensal_base", e.target.value);
+        atualizarTudo();
+      });
+      document.getElementById("inputTotalAtualMensal").addEventListener("change", (e) => {
+        atualizarTotalGeral("valor_mensal_atual", e.target.value);
+        atualizarTudo();
+      });
+      document.getElementById("inputRevAtualMensal").addEventListener("change", (e) => {
+        atualizarTotalGeral("valor_mensal_atual", e.target.value);
+        atualizarTudo();
+      });
+
+      // Seletores de ano-base e ano reverso
+      const anosDisp = SERIES_BCB
+        ? Object.keys(SERIES_BCB.series_anuais.IPCA_GERAL)
+            .map(Number)
+            .filter((y) => y < ANO_ATUAL)
+            .sort((a, b) => a - b)
+        : [ANO_BASE_ORIGINAL];
+
+      const selBase = document.getElementById("selectAnoBase");
+      const selRev = document.getElementById("selectAnoReverso");
+      const sliderRev = document.getElementById("sliderAnoReverso");
+
+      selBase.innerHTML = anosDisp.map((y) => `<option value="${y}">${y}</option>`).join("");
+      selBase.value = String(state.anoBase);
+      selBase.addEventListener("change", (e) => {
+        state.anoBase = Number(e.target.value);
+        atualizarTudo();
+      });
+
+      selRev.innerHTML = anosDisp.map((y) => `<option value="${y}">${y}</option>`).join("");
+      state.anoReverso = anosDisp.includes(state.anoReverso) ? state.anoReverso : anosDisp[0];
+      selRev.value = String(state.anoReverso);
+      sliderRev.min = String(anosDisp[0]);
+      sliderRev.max = String(anosDisp[anosDisp.length - 1]);
+      sliderRev.value = String(state.anoReverso);
+
+      selRev.addEventListener("change", (e) => {
+        state.anoReverso = Number(e.target.value);
+        sliderRev.value = String(state.anoReverso);
+        atualizarTudo();
+      });
+      sliderRev.addEventListener("input", (e) => {
+        state.anoReverso = Number(e.target.value);
+        selRev.value = String(state.anoReverso);
+        atualizarTudo();
+      });
+
+      // Spreads editaveis e checkboxes demograficos
+      const sSaude = document.getElementById("sliderSpreadSaude");
+      const sEduc = document.getElementById("sliderSpreadEducacao");
+      const chkAns = document.getElementById("chkAnsFaixas");
+      const chkCiclo = document.getElementById("chkCicloEscolar");
+      sSaude.value = String(state.spreadSaudePct);
+      sEduc.value = String(state.spreadEducacaoPct);
+      chkAns.checked = state.aplicarAns;
+      chkCiclo.checked = state.aplicarCiclo;
+      document.getElementById("lblSpreadSaude").textContent = `+${state.spreadSaudePct.toFixed(1).replace(".", ",")}%`;
+      document.getElementById("lblSpreadEducacao").textContent = `+${state.spreadEducacaoPct.toFixed(1).replace(".", ",")}%`;
+
+      sSaude.addEventListener("input", (e) => {
+        state.spreadSaudePct = Number(e.target.value);
+        document.getElementById("lblSpreadSaude").textContent = `+${state.spreadSaudePct.toFixed(1).replace(".", ",")}%`;
+        atualizarTudo();
+      });
+      sEduc.addEventListener("input", (e) => {
+        state.spreadEducacaoPct = Number(e.target.value);
+        document.getElementById("lblSpreadEducacao").textContent = `+${state.spreadEducacaoPct.toFixed(1).replace(".", ",")}%`;
+        atualizarTudo();
+      });
+      chkAns.addEventListener("change", (e) => {
+        state.aplicarAns = Boolean(e.target.checked);
+        atualizarTudo();
+      });
+      chkCiclo.addEventListener("change", (e) => {
+        state.aplicarCiclo = Boolean(e.target.checked);
+        atualizarTudo();
+      });
+
+      // Sliders percentuais por categoria
+      const container = document.getElementById("categorySliders");
+      container.innerHTML = "";
+      DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
+        const card = document.createElement("div");
+        card.className = "slider-card";
+        card.innerHTML = `
+          <div class="slider-top">
+            <span>${cat.categoria.replace("_", " / ")}</span>
+            <span id="slider-label-${cat.categoria}">0%</span>
+          </div>
+          <input type="range" id="slider-input-${cat.categoria}" min="-40" max="40" step="1" value="0" />
+          <div class="slider-values">
+            <span>Ajuste rapido %</span>
+            <strong id="slider-val-${cat.categoria}">${fmtBRL(cat.total_atual_real)}/mes</strong>
+          </div>`;
+        container.appendChild(card);
+        document.getElementById(`slider-input-${cat.categoria}`).addEventListener("input", (e) => {
+          const pct = Number(e.target.value);
+          state.ajustesCategoriaPct[cat.categoria] = pct;
+          document.getElementById(`slider-label-${cat.categoria}`).textContent = `${pct > 0 ? "+" : ""}${pct}%`;
+          atualizarTudo();
+        });
+      });
+
+      const sliderProj = document.getElementById("sliderProjInflacao");
+      sliderProj.addEventListener("input", (e) => {
+        state.inflacaoExtraPct = Number(e.target.value);
+        document.getElementById("projInflacaoLabel").textContent = `+${state.inflacaoExtraPct.toFixed(1).replace(".", ",")}%`;
+        atualizarTudo();
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.anoBase = ANO_BASE_ORIGINAL;
+        state.orcamento = clonarOrcamentoOriginal();
+        state.inflacaoExtraPct = 0;
+        state.spreadSaudePct = Number(PERFIL_INICIAL.spread_saude_aa_pct ?? 4.5);
+        state.spreadEducacaoPct = Number(PERFIL_INICIAL.spread_educacao_aa_pct ?? 3.0);
+        state.aplicarAns = Boolean(PERFIL_INICIAL.aplicar_faixa_etaria_ans ?? true);
+        state.aplicarCiclo = Boolean(PERFIL_INICIAL.aplicar_ciclo_escolar ?? true);
+        state.membros = JSON.parse(JSON.stringify(PERFIL_INICIAL.membros || []));
+        selBase.value = String(state.anoBase);
+        sliderProj.value = "0";
+        sSaude.value = String(state.spreadSaudePct);
+        sEduc.value = String(state.spreadEducacaoPct);
+        chkAns.checked = state.aplicarAns;
+        chkCiclo.checked = state.aplicarCiclo;
+        document.getElementById("projInflacaoLabel").textContent = "+0,0%";
+        document.getElementById("lblSpreadSaude").textContent = `+${state.spreadSaudePct.toFixed(1).replace(".", ",")}%`;
+        document.getElementById("lblSpreadEducacao").textContent = `+${state.spreadEducacaoPct.toFixed(1).replace(".", ",")}%`;
+        DADOS_ORIGINAIS.detalhamento_categorias.forEach((cat) => {
+          state.ajustesCategoriaPct[cat.categoria] = 0;
+          document.getElementById(`slider-input-${cat.categoria}`).value = "0";
+          document.getElementById(`slider-label-${cat.categoria}`).textContent = "0%";
+        });
+        renderEditorFamilia();
+        atualizarTudo();
+      });
+
+      // Controles Aba 3 (Projecao)
+      const sHoriz = document.getElementById("sliderHorizonte");
+      const sChIpca = document.getElementById("sliderChoqueIpca");
+      const sChIgpm = document.getElementById("sliderChoqueIgpm");
+      const sChDol = document.getElementById("sliderChoqueDolar");
+      sHoriz.value = String(state.horizonteAnos);
+
+      if (SERIES_BCB && SERIES_BCB.focus && SERIES_BCB.focus.indicadores) {
+        const ind = SERIES_BCB.focus.indicadores;
+        const proxAno = String(ANO_ATUAL + 1);
+        document.getElementById("focusIpcaInfo").textContent = ind.IPCA_GERAL?.[proxAno] ? `${Number(ind.IPCA_GERAL[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusIgpmInfo").textContent = ind.IGPM?.[proxAno] ? `${Number(ind.IGPM[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusDolarInfo").textContent = ind.DOLAR_PTAX?.[proxAno] ? `R$ ${Number(ind.DOLAR_PTAX[proxAno].mediana).toFixed(2)}` : "--";
+      }
+
+      sHoriz.addEventListener("input", (e) => {
+        state.horizonteAnos = Number(e.target.value);
+        atualizarTudo();
+      });
+      sChIpca.addEventListener("input", (e) => {
+        state.choqueIpcaPp = Number(e.target.value);
+        document.getElementById("lblChoqueIpca").textContent = `${state.choqueIpcaPp > 0 ? "+" : ""}${state.choqueIpcaPp.toFixed(2).replace(".", ",")} p.p.`;
+        atualizarTudo();
+      });
+      sChIgpm.addEventListener("input", (e) => {
+        state.choqueIgpmPp = Number(e.target.value);
+        document.getElementById("lblChoqueIgpm").textContent = `${state.choqueIgpmPp > 0 ? "+" : ""}${state.choqueIgpmPp.toFixed(2).replace(".", ",")} p.p.`;
+        atualizarTudo();
+      });
+      sChDol.addEventListener("input", (e) => {
+        state.choqueDolarPct = Number(e.target.value);
+        document.getElementById("lblChoqueDolar").textContent = `${state.choqueDolarPct > 0 ? "+" : ""}${state.choqueDolarPct}%`;
+        atualizarTudo();
+      });
+
+      document.querySelectorAll(".btn-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".btn-preset").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = btn.dataset.preset;
+          if (p === "conservador") {
+            state.choqueIpcaPp = -0.75;
+            state.choqueIgpmPp = -1.0;
+            state.choqueDolarPct = -6;
+          } else if (p === "estresse") {
+            state.choqueIpcaPp = 2.5;
+            state.choqueIgpmPp = 3.5;
+            state.choqueDolarPct = 16;
+          } else {
+            state.choqueIpcaPp = 0;
+            state.choqueIgpmPp = 0;
+            state.choqueDolarPct = 0;
+          }
+          sChIpca.value = String(state.choqueIpcaPp);
+          sChIgpm.value = String(state.choqueIgpmPp);
+          sChDol.value = String(state.choqueDolarPct);
+          document.getElementById("lblChoqueIpca").textContent = `${state.choqueIpcaPp > 0 ? "+" : ""}${state.choqueIpcaPp.toFixed(2).replace(".", ",")} p.p.`;
+          document.getElementById("lblChoqueIgpm").textContent = `${state.choqueIgpmPp > 0 ? "+" : ""}${state.choqueIgpmPp.toFixed(2).replace(".", ",")} p.p.`;
+          document.getElementById("lblChoqueDolar").textContent = `${state.choqueDolarPct > 0 ? "+" : ""}${state.choqueDolarPct}%`;
+          atualizarTudo();
+        });
+      });
+
+      document.getElementById("btnAddMembro").addEventListener("click", () => {
+        state.membros.push({
+          nome: `Dependente ${state.membros.length + 1}`,
+          papel: "filho",
+          idade_atual: 5,
+          peso_plano_saude: 0.5,
+          em_idade_escolar: true,
+        });
+        renderEditorFamilia();
+        atualizarTudo();
+      });
+    }
+
+    function atualizarTudo() {
+      const cenario = calcularCenarioComparador();
+      renderAbaComparador(cenario);
+      renderAbaReverso(cenario);
+      renderAbaProjecao(cenario);
+    }
+
+    // ---------------- Sincronizacao Automatica ao Vivo (com fallback offline) ----------------
+    async function fetchJsonComTimeout(url, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const resp = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function sincronizarDadosBcbAoVivo() {
+      if (!SERIES_BCB) return;
+      const statusEl = document.getElementById("metodSyncStatus");
+      const btnEl = document.getElementById("btnAtualizarDados");
+      if (statusEl) statusEl.textContent = "Verificando atualizacoes do Banco Central...";
+      if (btnEl) btnEl.disabled = true;
+
+      const anoCorrente = new Date().getFullYear();
+      const anosIpca = Object.keys(SERIES_BCB.series_anuais.IPCA_GERAL || {}).map(Number).sort((a, b) => a - b);
+      const anoIniSync = Math.max(2020, (anosIpca.length ? anosIpca[anosIpca.length - 1] : anoCorrente) - 1);
+      const dataIni = `01/01/${anoIniSync}`;
+      const dataFim = `31/12/${anoCorrente}`;
+
+      const mapaSeries = [
+        ["IPCA_GERAL", 433, false],
+        ["IGPM", 189, false],
+        ["SELIC", 4390, false],
+        ["IPCA_ALIM", 1635, false],
+        ["IPCA_HAB", 1636, false],
+        ["IPCA_TRANSP", 1639, false],
+        ["IPCA_SAUDE", 1641, false],
+        ["IPCA_DESP_PESS", 1642, false],
+        ["IPCA_EDUC", 1643, false],
+        ["DOLAR_PTAX", 3698, true],
+      ];
+
+      let sgsAtualizados = 0;
+      let focusAtualizados = 0;
+
+      // 1) Atualiza anos recentes das series historicas (incremental)
+      await Promise.allSettled(
+        mapaSeries.map(async ([chave, cod, isNivel]) => {
+          const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${cod}/dados?formato=json&dataInicial=${dataIni}&dataFinal=${dataFim}`;
+          const registros = await fetchJsonComTimeout(url, 10000);
+          if (!Array.isArray(registros) || !registros.length) return;
+
+          const porAno = {};
+          registros.forEach((reg) => {
+            const partes = String(reg.data || "").split("/");
+            const val = Number(String(reg.valor || "").replace(",", "."));
+            if (partes.length !== 3 || !Number.isFinite(val)) return;
+            const ano = String(Number(partes[2]));
+            if (!porAno[ano]) porAno[ano] = [];
+            porAno[ano].push(val);
+          });
+
+          const destino = SERIES_BCB.series_anuais[chave] || (SERIES_BCB.series_anuais[chave] = {});
+          Object.keys(porAno).sort().forEach((ano) => {
+            const vals = porAno[ano];
+            if (!vals.length) return;
+            if (isNivel) {
+              const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+              const anoAnt = String(Number(ano) - 1);
+              const mediaAnt = destino[anoAnt] && Number(destino[anoAnt].valor_medio);
+              const fator = mediaAnt > 0 ? media / mediaAnt : 1;
+              destino[ano] = {
+                valor_medio: media.toFixed(4),
+                valor_fim_ano: vals[vals.length - 1].toFixed(4),
+                fator_anual: fator.toFixed(6),
+                taxa_anual_pct: ((fator - 1) * 100).toFixed(4),
+                meses_disponiveis: vals.length,
+                origem: "LIVE",
+              };
+            } else {
+              const fator = vals.reduce((acc, taxa) => acc * (1 + taxa / 100), 1);
+              destino[ano] = {
+                fator_anual: fator.toFixed(6),
+                taxa_anual_pct: ((fator - 1) * 100).toFixed(4),
+                meses_disponiveis: vals.length,
+                origem: "LIVE",
+              };
+            }
+          });
+          sgsAtualizados += 1;
+        })
+      );
+
+      // 2) Atualiza expectativas medianas do Boletim Focus
+      const mapaFocus = [
+        ["IPCA_GERAL", "IPCA"],
+        ["IGPM", "IGP-M"],
+        ["DOLAR_PTAX", "Câmbio"],
+        ["SELIC", "Selic"],
+      ];
+
+      await Promise.allSettled(
+        mapaFocus.map(async ([chave, nomeInd]) => {
+          const filtro = encodeURIComponent(`Indicador eq '${nomeInd}' and baseCalculo eq 0`);
+          const url = `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$format=json&$filter=${filtro}&$orderby=Data%20desc&$top=30`;
+          const payload = await fetchJsonComTimeout(url, 10000);
+          const regs = payload && Array.isArray(payload.value) ? payload.value : [];
+          if (!regs.length) return;
+
+          const dataRecente = String(regs[0].Data || "");
+          const porAno = {};
+          regs.forEach((reg) => {
+            if (String(reg.Data || "") !== dataRecente) return;
+            const anoRef = String(reg.DataReferencia || "").trim();
+            const med = Number(reg.Mediana);
+            if (!/^\d{4}$/.test(anoRef) || !Number.isFinite(med)) return;
+            if (!porAno[anoRef]) {
+              porAno[anoRef] = { mediana: med.toFixed(4), data_focus: dataRecente };
+            }
+          });
+          if (Object.keys(porAno).length) {
+            if (!SERIES_BCB.focus) SERIES_BCB.focus = { indicadores: {} };
+            if (!SERIES_BCB.focus.indicadores) SERIES_BCB.focus.indicadores = {};
+            SERIES_BCB.focus.data_publicacao = dataRecente;
+            SERIES_BCB.focus.indicadores[chave] = porAno;
+            focusAtualizados += 1;
+          }
+        })
+      );
+
+      if (sgsAtualizados > 0 || focusAtualizados > 0) {
+        const ind = (SERIES_BCB.focus && SERIES_BCB.focus.indicadores) || {};
+        const proxAno = String(ANO_ATUAL + 1);
+        document.getElementById("focusIpcaInfo").textContent = ind.IPCA_GERAL?.[proxAno] ? `${Number(ind.IPCA_GERAL[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusIgpmInfo").textContent = ind.IGPM?.[proxAno] ? `${Number(ind.IGPM[proxAno].mediana).toFixed(2)}%` : "--";
+        document.getElementById("focusDolarInfo").textContent = ind.DOLAR_PTAX?.[proxAno] ? `R$ ${Number(ind.DOLAR_PTAX[proxAno].mediana).toFixed(2)}` : "--";
+        atualizarTudo();
+
+        const agoraFmt = new Date().toLocaleString("pt-BR");
+        if (statusEl) {
+          statusEl.textContent =
+            sgsAtualizados > 0
+              ? `Atualizado ao vivo pelo Banco Central (${agoraFmt})`
+              : `Boletim Focus atualizado ao vivo (${agoraFmt}); historico pela base embutida`;
+        }
+      } else if (statusEl) {
+        statusEl.textContent = "Usando base embutida (modo offline ou arquivo local)";
+      }
+
+      if (btnEl) btnEl.disabled = false;
+    }
+
+    inicializarControles();
+    renderEditorFamilia();
+    renderMetodologia();
+    atualizarTudo();
+
+    const btnAtualizar = document.getElementById("btnAtualizarDados");
+    if (btnAtualizar) {
+      btnAtualizar.addEventListener("click", () => {
+        sincronizarDadosBcbAoVivo();
+      });
+    }
+    sincronizarDadosBcbAoVivo();
+  </script>
+  <script data-goatcounter="https://bens2i.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

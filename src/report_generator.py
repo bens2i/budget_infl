@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 DIR_TEMPLATES_PADRAO = RAIZ_PROJETO / "templates"
 DIR_OUTPUT_PADRAO = RAIZ_PROJETO / "output"
+DIR_DOCS_PADRAO = RAIZ_PROJETO / "docs"
 
 
 def _fmt_num(valor: Decimal, precisao: Decimal = DUAS_CASAS) -> float:
@@ -203,8 +204,9 @@ def gerar_relatorios(
     relatorio: RelatorioInflacao,
     diretorio_saida: Path | None = None,
     diretorio_templates: Path | None = None,
+    diretorio_docs: Path | None = None,
 ) -> tuple[Path, Path]:
-    """Gera ambos os artefatos finais (resultado.json e dashboard.html)."""
+    """Gera resultado.json, dashboard.html e sincroniza docs/index.html para GitHub Pages."""
     pasta_saida = diretorio_saida if diretorio_saida is not None else DIR_OUTPUT_PADRAO
     caminho_json = gerar_json(relatorio, pasta_saida / "resultado.json")
     caminho_html = gerar_dashboard_html(
@@ -212,4 +214,19 @@ def gerar_relatorios(
         pasta_saida / "dashboard.html",
         diretorio_templates=diretorio_templates,
     )
+
+    pasta_docs = (
+        diretorio_docs
+        if diretorio_docs is not None
+        else (DIR_DOCS_PADRAO if diretorio_saida is None else None)
+    )
+    if pasta_docs is not None:
+        pasta_docs.mkdir(parents=True, exist_ok=True)
+        destino_pages = pasta_docs / "index.html"
+        destino_pages.write_text(caminho_html.read_text(encoding="utf-8"), encoding="utf-8")
+        nojekyll = pasta_docs / ".nojekyll"
+        if not nojekyll.exists():
+            nojekyll.write_text("", encoding="utf-8")
+        logger.info("Pagina GitHub Pages sincronizada em %s", destino_pages)
+
     return caminho_json, caminho_html

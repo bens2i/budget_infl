@@ -151,7 +151,7 @@ def executar_pipeline(
     )
     caminho_json, caminho_html = gerar_relatorios(
         relatorio,
-        diretorio_saida=pasta_saida,
+        diretorio_saida=pasta_saida if output_dir is not None else None,
         diretorio_templates=pasta_templates,
     )
 
@@ -181,9 +181,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         spread_s = Decimal(args.spread_saude) if args.spread_saude is not None else None
         spread_e = Decimal(args.spread_educacao) if args.spread_educacao is not None else None
+        output_arg = None if args.output_dir == DIR_OUTPUT_PADRAO else args.output_dir
         caminho_json, caminho_html = executar_pipeline(
             data_dir=args.data_dir,
-            output_dir=args.output_dir,
+            output_dir=output_arg,
             templates_dir=args.templates_dir,
             ano_base=args.ano_base,
             horizonte=args.horizonte,

@@ -64,7 +64,16 @@ def test_gerar_relatorios_cria_ambos_arquivos(tmp_path: Path) -> None:
     dados = carregar_dados()
     relatorio = calcular_inflacao_pessoal(dados)
 
-    caminho_json, caminho_html = gerar_relatorios(relatorio, diretorio_saida=tmp_path)
+    caminho_json, caminho_html = gerar_relatorios(
+        relatorio,
+        diretorio_saida=tmp_path,
+        diretorio_docs=tmp_path / "docs",
+    )
+    assert (tmp_path / "docs" / "index.html").exists()
+    assert (tmp_path / "docs" / ".nojekyll").exists()
+    assert (tmp_path / "docs" / "index.html").read_text(encoding="utf-8") == caminho_html.read_text(
+        encoding="utf-8"
+    )
     assert caminho_json == tmp_path / "resultado.json"
     assert caminho_html == tmp_path / "dashboard.html"
     assert caminho_json.stat().st_size > 0
@@ -103,7 +112,16 @@ def test_gerar_dashboard_fase2_quatro_abas_bcb_e_metodologia(tmp_path: Path) -> 
         perfil=perfil,
         horizonte_projecao_anos=10,
     )
-    caminho_json, caminho_html = gerar_relatorios(relatorio, diretorio_saida=tmp_path)
+    caminho_json, caminho_html = gerar_relatorios(
+        relatorio,
+        diretorio_saida=tmp_path,
+        diretorio_docs=tmp_path / "docs",
+    )
+    assert (tmp_path / "docs" / "index.html").exists()
+    assert (tmp_path / "docs" / ".nojekyll").exists()
+    assert (tmp_path / "docs" / "index.html").read_text(encoding="utf-8") == caminho_html.read_text(
+        encoding="utf-8"
+    )
 
     conteudo_json = json.loads(caminho_json.read_text(encoding="utf-8"))
     assert conteudo_json["metadados"]["fonte_series"] == "BCB_SGS_E_FOCUS"
